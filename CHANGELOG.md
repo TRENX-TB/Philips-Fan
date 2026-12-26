@@ -4,6 +4,7 @@
 
 - Security, after GitHub's code scan: the limit on requests now covers every address of the app and counts refused ones too, a Home
   Assistant address that sends on to another machine isn't followed, and the login no longer uses a quick hash to compare the password.
+- The limit on requests now uses the `express-rate-limit` package.
 
 ## 2.2.0
 
