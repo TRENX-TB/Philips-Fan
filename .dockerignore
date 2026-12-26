@@ -1,0 +1,17 @@
+# everything stays out, except what the image is built from
+*
+!.npmrc
+!package.json
+!package-lock.json
+!LICENSE
+!THIRD_PARTY.md
+!docker/entrypoint.sh
+!helper/philips_bridge.py
+!helper/requirements.txt
+!public
+!server
+!web-src
+public/index.html
+**/node_modules
+**/.env*
+**/.DS_Store

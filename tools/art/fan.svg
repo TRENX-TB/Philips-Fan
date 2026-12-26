@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 485 1600">
+  <!-- A loop-shaped tower fan, drawn for this app. The loop, the air slots and the display sit where web-src/fan-meta.json says:
+       the app draws the air and the live display there. -->
+  <defs>
+    <linearGradient id="body"><stop stop-color="#38393c"/><stop offset=".1" stop-color="#56575b"/><stop offset=".45" stop-color="#626367"/><stop offset=".86" stop-color="#505155"/><stop offset="1" stop-color="#303134"/></linearGradient>
+    <linearGradient id="fall" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".1"/><stop offset=".3" stop-color="#fff" stop-opacity="0"/><stop offset=".72" stop-opacity="0"/><stop offset="1" stop-opacity=".34"/></linearGradient>
+    <linearGradient id="face" x2=".25" y2="1"><stop stop-color="#d4d5d8"/><stop offset=".3" stop-color="#b2b3b7"/><stop offset=".62" stop-color="#a3a4a8"/><stop offset=".84" stop-color="#bfc0c4"/><stop offset="1" stop-color="#8d8e92"/></linearGradient>
+    <linearGradient id="bevel"><stop stop-color="#808185"/><stop offset=".5" stop-color="#d9dadd"/><stop offset="1" stop-color="#808185"/></linearGradient>
+    <linearGradient id="inner"><stop stop-color="#6a6b6f"/><stop offset=".1" stop-color="#a4a5a9"/><stop offset=".9" stop-color="#a4a5a9"/><stop offset="1" stop-color="#6a6b6f"/></linearGradient>
+    <linearGradient id="base" x2="0" y2="1"><stop stop-color="#4c4d50"/><stop offset=".6" stop-color="#5a5b5f"/><stop offset="1" stop-color="#2c2d30"/></linearGradient>
+    <radialGradient id="glass" cx=".36" cy=".26" r=".9"><stop stop-color="#303136"/><stop offset=".45" stop-color="#121215"/><stop offset="1" stop-color="#08080a"/></radialGradient>
+    <radialGradient id="shade"><stop offset=".55" stop-opacity=".55"/><stop offset="1" stop-opacity="0"/></radialGradient>
+    <pattern id="fins" width="12" height="7" patternUnits="userSpaceOnUse"><rect width="12" height="7" fill="#0c0c0e"/><rect width="12" height="1.6" fill="#38393d"/></pattern>
+    <mask id="loop"><rect width="485" height="1600" fill="#fff"/><rect x="126" y="220" width="221" height="539" rx="58"/></mask>
+  </defs>
+
+  <!-- the stand -->
+  <ellipse cx="237" cy="1424" rx="232" ry="172" fill="#232427"/>
+  <ellipse cx="237" cy="1408" rx="232" ry="170" fill="url(#base)"/>
+  <ellipse cx="237" cy="1392" rx="212" ry="146" fill="url(#shade)"/>
+
+  <g mask="url(#loop)">
+    <!-- the tower -->
+    <path d="M7 262C7 96 104 5 237 5S468 96 468 262L436 1330C433 1440 340 1496 237 1496S41 1440 38 1330Z" fill="url(#body)"/>
+    <path d="M7 262C7 96 104 5 237 5S468 96 468 262L436 1330C433 1440 340 1496 237 1496S41 1440 38 1330Z" fill="url(#fall)"/>
+    <!-- the face: its rim, the plate, the air slots -->
+    <path d="M28 330C28 214 112 160 237 160S446 214 446 330L432 868C428 992 346 1072 237 1072S46 992 42 868Z" fill="url(#bevel)"/>
+    <path d="M37 332C37 222 118 170 237 170S437 222 437 332L423 866C419 984 340 1061 237 1061S55 984 51 866Z" fill="url(#face)"/>
+    <path d="M47 340L57 884M427 340L417 884" fill="none" stroke="url(#fins)" stroke-width="11" stroke-linecap="round"/>
+    <!-- the loop's inside edge, catching the light -->
+    <rect x="109" y="203" width="255" height="573" rx="74" fill="url(#inner)"/>
+    <rect x="109.75" y="203.75" width="253.5" height="571.5" rx="73" fill="none" stroke="#e6e7ea" stroke-opacity=".6" stroke-width="1.5"/>
+  </g>
+
+  <!-- the display's glass, left dark -->
+  <circle cx="240.9" cy="927.4" r="66.5" fill="#77787c"/>
+  <circle cx="240.9" cy="927.4" r="63.5" fill="url(#glass)"/>
+</svg>

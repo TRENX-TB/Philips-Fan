@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- A loop-shaped tower fan, stylised and without its stand: graphite ground, grey body cut short under the silver trim,
+       the trim round the loop and display, the display ring lit white. Monochrome. -->
+  <rect width="1024" height="1024" fill="#1c1c1e"/>
+  <g id="fan" transform="translate(0 27)">
+    <path d="M352 230a160 160 0 0 1 320 0V840a60 60 0 0 1-60 60H412a60 60 0 0 1-60-60Z" fill="#636366"/>
+    <path d="M386 226a126 126 0 0 1 252 0V650a126 126 0 0 1-252 0Z" fill="#d6d6db"/>
+    <path d="M422 226a90 90 0 0 1 180 0V512a28 28 0 0 1-28 28H450a28 28 0 0 1-28-28Z" fill="#2c2c2e"/>
+    <circle cx="512" cy="654" r="58" fill="#1c1c1e"/>
+    <circle cx="512" cy="654" r="38" fill="none" stroke="#f2f2f7" stroke-width="8" stroke-linecap="round" stroke-dasharray="168 71" transform="rotate(-90 512 654)"/>
+  </g>
+</svg>

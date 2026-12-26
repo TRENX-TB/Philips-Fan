@@ -1,0 +1,43 @@
+# Changelog
+
+## 2.2.0
+
+- **A setup page on the first start:** it looks for your fans on the network, and you name them. Your town, time zone, energy rates, schedules
+  and theme are optional steps after that.
+- **Connecting isn't Offline any more.** A fan says Connecting… while the app is still trying, and Offline when it hasn't answered after 45
+  seconds. The dot beside a fan's name is about that fan.
+- **Demo Mode is a switch in the app** (More → Connection). Your fan's address and history are kept.
+- **Time zone:** choose it on a map with a pin or from a list (More → Time Zone). Schedules follow at once.
+- **Software Update** (More): shows whether there is a newer version and what is new. Your server looks once a day; you can turn that off.
+- **Backup:** export the names, history, schedules, rates and time zone to a file, and import them here or on a new install.
+- **Reset:** start the setup again with everything kept, or erase everything.
+- **The port is now 27339**, which few other apps use. Unraid's br0 works too, and the log shows the address to open.
+- Find Fans asks each address more than once, so a fan whose Wi-Fi naps isn't missed.
+- The page only runs its own scripts, the app runs as an ordinary user from the start, and it can be locked down further.
+
+**Fixed**
+
+- With Demo Mode on, made-up readings were added to your real history.
+- Two timers due at the same moment could each run twice when a fan was slow to answer.
+- With two fans and one of them offline, the app said "connecting" for ever.
+- When the server itself couldn't be reached, the fans went on looking online.
+- Choosing a room sensor made the app connect to the fans again.
+
+**Updating from an earlier version**
+
+- Your fans, settings and history are kept, and there is no setup page if a fan or the demo is already set up.
+- The app still answers on port 3001 as well, so your container's port and bookmarks keep working.
+- `PUID` or `PGID` other than 99 and 100 now only work when the container is started as root: see "Your data" in the README.
+
+## 2.1.0
+
+- The first version made ready for the public: no personal data, a drawn fan (put your own `fan.webp` in the data folder to replace it), a
+  password if you want one, and protection from other websites.
+
+## 2.0.2
+
+- The app connects to a quiet fan by itself, without the Air+ app having been opened first.
+
+## 2.0.0
+
+- A new design on every screen.

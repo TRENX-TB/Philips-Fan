@@ -1,0 +1,30 @@
+# docker compose up -d --build        then open http://localhost:27339
+# Settings come from .env (copy .env.example). You add your fan, or start the demo, when you first open it.
+services:
+  philips-fan:
+    build: .
+    image: philips-fan:latest
+    container_name: philips-fan
+    restart: unless-stopped
+    ports:
+      - "${PORT:-27339}:27339"
+    volumes:
+      - ${CONFIG_PATH:-config}:/config
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      CONFIG_DIR: /config
+      PORT: 27339             # inside the container; PORT in .env is the one you open
+    # nothing in the container can be changed except the data folder, and it can't gain any rights
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  config:
+    name: philips-fan-config

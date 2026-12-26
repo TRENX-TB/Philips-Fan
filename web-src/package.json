@@ -1,0 +1,12 @@
+{
+  "name": "philips-fan-web",
+  "private": true,
+  "description": "Build tools for the web page (public/index.html). Not part of the Docker image.",
+  "scripts": {
+    "build": "python3 build.py template.html src ../public/index.html",
+    "dev": "python3 build.py template.html src ../public/index.html --dev"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}

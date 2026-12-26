@@ -1,0 +1,267 @@
+/* ============================== PHILIPS FAN: the app's own styles, after the kit's ==============================
+   Colours and sizes are the kit's variables, so everything here follows the theme and Display Size too. */
+:root { --u1: #2a78d6; --tc: 232 89 12; --hc: 10 110 225; --pc: 94 92 230; --oc: 120 126 136; }   /* charts: energy, temperature, humidity, PM2.5, outdoors */
+html.dark { --u1: #3987e5; --tc: 255 138 80; --hc: 64 160 255; --pc: 150 140 255; --oc: 152 157 166; }
+
+/* the app's text sizes, each with a whole line height */
+.card-val, .temp-cap, .temp-sub, .raw-val, .period-total, .chart-read, .legend, .en-table, .row-hint,
+.qv-lbl, .qv-sub, .qv-foot, .wxc-text .l2, .wxc-h, .flt-s { font-size: var(--fs2); line-height: var(--lh2); color: var(--label2); }
+.wxc-empty, .wxc-d, .wxc-h .t, .oa-pollen, .flt-l, .log-text { font-size: calc(var(--fs) - 2px); line-height: calc(var(--lh) - 2px); }
+.stat-sub, .stat-unit, .an-unit, .spd-scale, .wxc-d .rp { font-size: 12px; line-height: 16px; color: var(--label2); }
+.wxc-h .r, .oa-axis { font-size: 11px; line-height: 13px; }
+.temp-sub, .period-total, .chart-read, .legend b, .en-table, .stat-val, .stat-sub, .spd-scale, .osc-row, .stepper .val, input.field[type="time"] { font-variant-numeric: tabular-nums; }
+
+/* ============================== header ============================== */
+/* the title is centred on the screen, not in the gap beside the buttons */
+.hdr { display: grid; grid-template-columns: 1fr auto 1fr; }
+.hdr-left { grid-column: 1; justify-self: start; }
+#header-title { grid-column: 2; }
+#header-ctrls { grid-column: 3; justify-self: end; }
+/* the fan picker, with two or more fans; its dot shows the connection. Beside a long name the title shows only if it fits
+   whole: a word that doesn't moves to a second line, which is out of sight */
+#nav-status-pill { position: relative; cursor: pointer; min-width: 0; max-width: min(58vw, 260px); }
+.hdr-left:has(#nav-status-pill:not(.hidden)) + #header-title { height: 22px; line-height: 22px; white-space: normal; }
+.hdr-left:has(#nav-status-pill:not(.hidden)) + #header-title::before { content: ""; display: inline-block; }
+.pill-chev { width: 14px; height: 14px; flex: none; opacity: .5; }
+html.one-fan #nav-status-pill { display: none; }
+@media (max-width: 380px) { #nav-status-pill { max-width: 52vw; } }
+@media (min-width: 740px) { #nav-status-pill { max-width: 176px; } }   /* the tab bar floats beside it */
+/* a toast holds a whole message, up to four lines */
+#toast { height: auto; min-height: 44px; width: max-content; max-width: min(calc(100vw - 32px), 520px); padding: 12px 20px 12px 17px; line-height: 20px; white-space: normal; }
+#toast .dot { flex: none; }
+#toast-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
+
+/* ============================== lists and forms ============================== */
+a.row { color: inherit; }
+a.row, a.title-link { text-decoration: none; }
+.row > .row-value.truncate { min-width: 0; }
+.row:has(> .row-value.truncate) > .row-lead { flex-shrink: 0; }   /* a long value gives way, not its label */
+.row-value.ok { color: rgb(var(--ios-green)); }
+.row-value.warn { color: rgb(var(--ios-orange)); }
+.row-value.bad { color: rgb(var(--ios-red)); }
+.row-value .dot { margin-right: 6px; vertical-align: 1px; }
+.raw-key { font-size: 14px; line-height: 20px; flex: none; } .raw-val { min-width: 0; text-align: right; word-break: break-all; }   /* everything the fan says, in full */
+.check > svg { width: 100%; height: 100%; }
+.field-row { display: flex; align-items: center; gap: 8px; }
+.field-pre { width: 22px; flex-shrink: 0; text-align: center; color: var(--label2); }
+.row-hint { white-space: nowrap; }
+input.field[type="time"] { width: auto; min-width: 110px; }
+.stepper { display: flex; align-items: center; gap: 12px; }
+.stepper .val { min-width: 64px; text-align: center; font-size: calc(var(--fs) + 5px); line-height: calc(var(--lh) + 6px); font-weight: 600; }
+.days, .osc-row { display: grid; gap: 6px; }   /* chips that share one line */
+.days { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.osc-row { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+:is(.days, .osc-row) .chip { width: 100%; padding: 0; justify-content: center; }
+.demo-acts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+.demo-acts .big-btn { font-size: calc(var(--fs) - 2px); }
+#unit-status:empty { display: none; }
+
+/* ============================== the Remote's controls ============================== */
+.unit-head { display: flex; align-items: center; gap: 10px; }
+.temp-ctl { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; }
+.temp-btn { width: 52px; height: 52px; border-radius: 999px; color: var(--label); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.temp-btn [data-icon] { width: 22px; height: 22px; }
+:is(.temp-btn, .round-btn):disabled { opacity: .3; }
+.temp-mid { flex: 1; min-width: 0; text-align: center; }
+.temp-big { font-size: calc(var(--fs) + 41px); line-height: calc(var(--lh) + 40px); font-weight: 300; font-variant-numeric: tabular-nums; }
+.temp-big .deg { font-size: 30px; vertical-align: 22px; margin-left: 1px; color: var(--label2); }
+.temp-cap { white-space: nowrap; }
+.temp-sub { text-align: center; margin-top: 8px; }
+.card-val { font-weight: 600; }
+.card-head.spaced + :is(.cat-grid, .osc-row) { margin-top: 0; }
+.cat-grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.mode-grid .cat-btn.is-active { background: var(--mc); color: #fff; }   /* each function and mode has its own colour */
+.is-off .temp-big { color: var(--label2); }
+.is-off .cat-btn.is-active { background: var(--fill-press); color: var(--label); }
+.is-off .mode-grid .cat-btn.is-active { box-shadow: inset 0 0 0 2px var(--mc); }
+/* the speed track: one capsule; the fill is the speed (lighter when the fan picks it), a dot marks each step */
+.spd-track { position: relative; height: 40px; margin-top: 16px; border-radius: 999px; background: radial-gradient(circle, var(--label3) 0 1.6px, transparent 2.2px) 0 0 / 10% 100% var(--fill); overflow: hidden; touch-action: none; cursor: pointer; transition: transform .35s var(--spring); }
+.spd-track b { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; background: rgb(var(--ios-blue)); width: calc(var(--v, 0) * 10%); min-width: calc(min(var(--v, 0), 1) * 40px); transition: width .42s var(--spring), background-color .175s ease; }
+.spd-track i { position: absolute; right: 9px; top: 12px; bottom: 12px; width: 3px; border-radius: 2px; background: rgba(255,255,255,.9); }
+.spd-track.auto b { background: color-mix(in srgb, rgb(var(--ios-blue)) 45%, var(--cell)); }   /* solid, so the dots don't show through */
+.spd-track.dragging { transform: scaleY(1.25); }   /* taller only: the width must stay put or a tap lands on the wrong step */
+.spd-track.dragging b { transition-duration: .224s, .175s; }
+.spd-track:focus-visible { outline-color: rgb(var(--ios-blue)); }
+.is-off .spd-track b { width: 0; min-width: 0; }
+.spd-scale { display: flex; justify-content: space-between; padding: 6px 14px 0; }
+
+/* ============================== the fan: its picture, live air and display ============================== */
+.fan-stage { --glow: 142 142 147; position: relative; height: 400px; margin: 16px 0 4px; border-radius: 20px; overflow: hidden; isolation: isolate;
+  background: radial-gradient(80% 60% at 50% 8%, rgba(255,255,255,.9), rgba(255,255,255,0) 70%), linear-gradient(180deg, #eef1f5, #e0e5eb); box-shadow: inset 0 0 0 .5px rgba(0,0,0,.05); }
+html.dark .fan-stage { background: radial-gradient(80% 60% at 50% 8%, rgba(255,255,255,.08), rgba(255,255,255,0) 70%), linear-gradient(180deg, #18181b, #0c0c0e); box-shadow: inset 0 0 0 .5px rgba(255,255,255,.06); }
+.fan-glow, .fan-air, .fan-copy { position: absolute; inset: 0; width: 100%; height: 100%; }
+.fan-glow { opacity: 0; transition: opacity .84s ease, background .63s ease; background: radial-gradient(60% 55% at 50% 38%, rgb(var(--glow) / .26), rgb(var(--glow) / 0) 70%); }   /* light on the wall behind it, in the function's colour */
+.fan-stage.on .fan-glow { opacity: 1; }
+/* the picture and its display share one box: the display is placed in it by percentages (from FAN_META), so the browser
+   lays both out together and the drawn display always sits exactly on the picture's glass */
+.fan-pic { position: absolute; left: 50%; top: 4%; height: 92%; aspect-ratio: 485 / 1600; transform: translateX(-50%); z-index: 1; }
+.fan-img { position: absolute; inset: 0; background-size: 100% 100%; transition: filter .42s ease; filter: drop-shadow(0 14px 18px rgba(0,0,0,.28)); }
+html.dark .fan-img { filter: drop-shadow(0 14px 22px rgba(0,0,0,.55)) brightness(1.04); }
+.fan-stage.offline .fan-img { filter: grayscale(1) opacity(.55); }
+.fan-disp { position: absolute; left: calc((var(--dx) - var(--dr)) * 100%); top: calc((var(--dy) - var(--dr) * var(--ar)) * 100%); width: calc(var(--dr) * 200%); aspect-ratio: 1; border-radius: 50%; }
+.fan-air { z-index: 4; }
+.fan-copy, .fan-fade { visibility: hidden; }   /* only for the glass (FanViz.forGlass) */
+.fan-fade { display: none; position: absolute; left: 0; bottom: 0; width: 100%; height: 20%; }
+/* Top (the default): cropped to the loop and the display, faded out where the crop is */
+html[data-pic="top"] .fan-stage { height: 260px; -webkit-mask-image: linear-gradient(#000 80%, transparent); mask-image: linear-gradient(#000 80%, transparent); }
+html[data-pic="top"] .fan-pic { height: 130%; }
+html[data-pic="top"] .fan-fade { display: block; }
+/* Side: a smaller picture with the speed or heat beside it */
+html[data-pic="side"] #c-main { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); column-gap: 14px; }
+html[data-pic="side"] #c-main > * { grid-column: 1 / -1; }
+html[data-pic="side"] #c-main > .fan-stage { grid-column: 1; grid-row: 2 / span 2; height: 290px; }
+html[data-pic="side"] #c-main > :is(#heat-ctl, #spd-ctl) { grid-column: 2; grid-row: 2; align-self: end; margin: 0; }
+html[data-pic="side"] #c-main > .temp-sub { grid-column: 2; grid-row: 3; align-self: start; margin-top: 10px; }
+html[data-pic="side"] #c-main > :is(#heat-ctl, #spd-ctl .temp-ctl) { gap: 6px; }
+html[data-pic="side"] :is(#heat-ctl, #spd-ctl) .temp-btn { width: 44px; height: 44px; }
+html[data-pic="side"] :is(#heat-ctl, #spd-ctl) .temp-big { font-size: calc(var(--fs) + 31px); line-height: calc(var(--lh) + 30px); }
+html[data-pic="side"] #spd-ctl .temp-ctl { margin-top: 0; }
+@media (min-width: 740px) {
+  .fan-stage { height: 470px; }
+  html[data-pic="top"] .fan-stage { height: 300px; }
+  html[data-pic="side"] #c-main > .fan-stage { height: 330px; }
+}
+
+/* ============================== Home: Air Now, Outdoor Air, Room Now, Weather, Energy Today ============================== */
+.airnow { --aq: #30d158; }
+.an-now :is(.an-pm, .an-word) { color: var(--aq); transition: color .42s ease; }
+.an-now .an-pm { min-width: 1.2ch; }
+.an-now .wxc-text { flex: 1; }
+.an-unit { flex: none; text-align: right; }
+.an-scale { position: relative; height: 4px; border-radius: 2px; margin: 14px 2px 2px; background: linear-gradient(90deg, #30d158 0 16%, #64d2ff 16% 33%, #ffd60a 33% 47%, #ff9f0a 47% 73%, #ff453a 73% 100%); }
+.an-scale i { position: absolute; top: 50%; left: calc(var(--x, 0) * 100%); width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2.5px var(--aq), 0 1px 3px rgba(0,0,0,.3); transition: left .63s var(--spring); }
+.an-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 14px; padding-top: 14px; border-top: var(--hair) solid var(--sep); }
+@media (max-width: 739px) {   /* a phone at Large: the filters under each other, the fan's status line in full */
+  html[data-size="large"] .an-filters { grid-template-columns: none; }
+  html[data-size="large"] #c-main .card-cap { white-space: normal; }
+}
+/* a filter: a ring for what is left, and what that means */
+.flt { display: flex; align-items: center; gap: 10px; min-width: 0; text-align: left; }
+button.flt { transition: opacity .25s ease; }
+button.flt:active { opacity: .4; transition-duration: 0s; }
+.flt .chev { margin-left: auto; }
+.flt .ring { position: relative; width: 44px; height: 44px; flex: none; display: grid; place-items: center; }
+.flt .ring svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+.flt .ring circle { fill: none; stroke-width: 4; }
+.flt .ring .bg { stroke: var(--fill); }
+.flt .ring .fg { stroke: rgb(var(--ios-green)); stroke-linecap: round; stroke-dasharray: 119.4; stroke-dashoffset: calc(119.4 * (1 - var(--p, 0))); transition: stroke-dashoffset .56s ease; }
+.flt.due .ring .fg { stroke: rgb(var(--ios-orange)); }
+.flt .ring b { font-size: 11px; line-height: 13px; font-weight: 600; }
+.flt-text { display: flex; flex-direction: column; min-width: 0; }
+.flt-l { font-weight: 600; }
+.flt.big { gap: 16px; }
+.flt.big .ring { width: 64px; height: 64px; }
+.flt.big .ring b { font-size: 15px; line-height: 20px; }
+.flt.big .flt-l { font-size: var(--fs); line-height: var(--lh); }
+
+.qv-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+.qv-row.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.qv-row.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.qv { display: flex; flex-direction: column; min-width: 0; }
+.qv-val { font-size: calc(var(--fs) + 9px); line-height: calc(var(--lh) + 10px); font-weight: 600; }
+.qv-row.four .qv-val { font-size: calc(var(--fs) + 5px); line-height: calc(var(--lh) + 6px); }
+.qv-chart { height: 78px; margin-top: 12px; }
+.qv-chart .bar { fill: var(--u1); }
+.qv-chart .bar.past { opacity: .55; }
+.qv-chart .base { stroke: var(--sep); }
+.qv-foot { margin-top: 6px; }
+
+.wxc-now { display: flex; align-items: center; gap: 14px; margin-top: 8px; }
+.wxc-now.an-now { gap: 10px; }
+.wxc-now .wxi svg { width: 46px; height: 46px; }
+.wxc-temp { font-size: calc(var(--fs) + 29px); line-height: calc(var(--lh) + 24px); font-weight: 300; }
+.wxc-text { min-width: 0; }
+.wxc-text > span { display: block; }
+.wxc-text .l1 { font-weight: 600; line-height: var(--lh); }
+.wxc-hours { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; margin-top: 14px; padding: 10px 0; border-top: var(--hair) solid var(--sep); border-bottom: var(--hair) solid var(--sep); }
+.wxc-h { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.wxc-h svg { width: 22px; height: 22px; }
+.wxc-h .t { font-weight: 600; color: var(--label); }
+.wxc-h .r { min-height: 13px; }
+.wxc-h .r, .wxc-d .rp { font-weight: 600; color: #3d9bff; }
+.wxc-days { margin-top: 4px; }
+.wxc-d { display: grid; grid-template-columns: 56px 24px 38px 30px minmax(0, 1fr) 30px; align-items: center; gap: 8px; height: 36px; }
+.wxc-d + .wxc-d { border-top: var(--hair) solid var(--sep); }
+.wxc-d svg { width: 21px; height: 21px; }
+.wxc-d .lo { color: var(--label2); text-align: right; }
+.wxc-bar { position: relative; height: 6px; border-radius: 3px; background: var(--track); }
+.wxc-bar i { position: absolute; top: 0; bottom: 0; border-radius: 3px; background: rgb(var(--tc)); }
+.wxc-empty { margin-top: 8px; color: var(--label2); }
+.wxc-empty .tint-btn { margin-top: 12px; }
+.oa-pollen { display: flex; justify-content: space-between; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: var(--hair) solid var(--sep); }
+.oa-pollen span:first-child, .oa-axis { color: var(--label2); }
+.oa-hours { display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); gap: 2px; align-items: end; height: 44px; margin-top: 12px; }
+.oa-hours i { border-radius: 2px; }
+.oa-axis { display: flex; justify-content: space-between; margin-top: 4px; }
+
+/* ============================== Usage and History ============================== */
+.stat-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.stat { padding: 13px 6px 13px 11px; min-width: 0; }
+.stat > span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stat-val { margin-top: 2px; font-size: 20px; line-height: 25px; font-weight: 700; }
+.stat-unit { font-weight: 600; }
+.period-nav { display: flex; align-items: center; gap: 12px; margin: 16px 0 6px; }
+.period-mid { flex: 1; min-width: 0; text-align: center; }
+.period-mid > span { display: block; }
+.period-title { font-weight: 600; line-height: var(--lh); }
+.chart-read { min-height: calc(2 * var(--lh2) + 8px); padding: 2px 0 6px; text-align: center; }
+.chart-read b, .legend b { font-weight: 600; color: var(--label); }
+.chart { position: relative; height: 210px; touch-action: pan-y; }
+.chart.qv-chart { height: 78px; }
+.chart svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.chart text { font-size: 11px; fill: var(--label2); font-variant-numeric: tabular-nums; }
+.chart .tick { font-size: 10.5px; }
+.chart :is(.grid, .base, .cursor) { stroke-width: 1; }
+.chart :is(.grid, .base) { shape-rendering: crispEdges; }
+.chart .grid { stroke: var(--sep); }
+.chart .base { stroke: var(--label3); }
+.chart .cursor { stroke: var(--label2); }
+.chart .u1 { fill: var(--u1); }
+.chart .dim { opacity: .38; }
+.chart :is(.hit, .hitz) { fill: transparent; cursor: pointer; }
+.chart .ln { fill: none; stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
+.chart .ln.t { stroke: rgb(var(--tc)); } .chart .ln.h { stroke: rgb(var(--hc)); } .chart .ln.p { stroke: rgb(var(--pc)); }
+.chart .ln.o { stroke: rgb(var(--oc)); stroke-width: 1.5; stroke-dasharray: 4 4; }
+.chart .band.t { fill: rgb(var(--tc) / .16); } .chart .band.h { fill: rgb(var(--hc) / .16); } .chart .band.p { fill: rgb(var(--pc) / .16); }
+.chart .dotp { stroke: var(--cell); stroke-width: 2; }
+.chart .dotp.t { fill: rgb(var(--tc)); } .chart .dotp.h { fill: rgb(var(--hc)); } .chart .dotp.p { fill: rgb(var(--pc)); } .chart .dotp.o { fill: rgb(var(--oc)); }
+.legend { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 16px; margin-top: 12px; }
+.legend .key { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.legend .key i { width: 10px; height: 10px; border-radius: 3px; background: var(--c); flex-shrink: 0; }
+.legend .key.dash i { height: 2px; border-radius: 1px; background: repeating-linear-gradient(90deg, var(--c) 0 4px, transparent 4px 7px); }
+.legend .chip { margin-left: auto; }
+.chart-opts { margin-top: 14px; }
+.en-table-wrap { max-height: 300px; overflow: auto; }
+@media (hover: hover) { .en-table-wrap { scrollbar-width: none; } }   /* on a computer: the glass would show its scrollbar, in white */
+.en-table { width: 100%; border-collapse: collapse; }
+.en-table :is(th, td) { padding: 6px 4px; text-align: right; }
+.en-table :is(th, td):first-child { text-align: left; }
+.en-table th { font-weight: 600; }
+.en-table td { border-top: var(--hair) solid var(--sep); color: var(--label); }
+@media (min-width: 740px) { .stat-grid { gap: 24px; } .stat { padding: var(--pad); } .stat-val { font-size: 26px; line-height: 32px; } }
+
+/* ============================== Colourful ==============================
+   Only the page background is coloured: a flat, vivid colour that follows what the selected fan is doing (blue Fan, teal
+   Circulation, red Heating, graphite off). The cards stay standard iOS panels, white in the Light style and dark in the Dark
+   style, and the Liquid Glass is left untinted: it shows whatever is behind it, exactly as in the other themes. */
+html.colourful.dark { --mbg: #0a3a8f; --cell: #38383c; }   /* deep versions of each colour, and cards one step lighter than plain Dark so they stand clear of it */
+html.colourful.dark.mood-heat { --mbg: #7d1a12; }
+html.colourful.dark.mood-circulation { --mbg: #04525e; }
+html.colourful.dark.mood-off { --mbg: #1b1b23; }
+html.colourful:not(.dark) { --mbg: #2f7cf6; }
+html.colourful.mood-heat:not(.dark) { --mbg: #f04a2e; }
+html.colourful.mood-circulation:not(.dark) { --mbg: #0fa3b8; }
+html.colourful.mood-off:not(.dark) { --mbg: #9c9cac; }
+html.colourful { --bg: var(--mbg); }
+@property --mbg { syntax: '<color>'; inherits: true; initial-value: #2f7cf6; }
+html.mood-fade { transition: --mbg .294s ease; }
+html.colourful body { transition: background-color .35s ease; }
+/* text that sits straight on the colour is white in both styles */
+html.colourful :is(.large-title, .title-link, .section-label, .section-label button, .section-foot, .edit-footer :is(.hint, button)) { color: #fff; }
+html.colourful :is(.title-link, .section-label button) { font-weight: 600; }
+html.colourful .section-label { opacity: .9; }
+html.colourful :is(.ss-field, .ss-cancel) { background: var(--cell); }   /* search, straight on the colour as well */
+html.colourful .ss-results .empty, html.colourful .ss-results .empty [data-icon] { color: #fff; }
+html.colourful .section-foot { opacity: .82; }
+/* Colourful Light: the chosen tab in a deep shade of the accent, or it's lost on the bright glass */
+html.colourful:not(.dark) :is(#tab-row:not(.lens-open) .tab.is-active, #tab-row.lens-under .tab.is-under) { color: color-mix(in srgb, rgb(var(--accent)) 40%, #000); }

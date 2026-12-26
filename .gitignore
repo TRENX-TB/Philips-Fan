@@ -1,0 +1,30 @@
+# secrets and local settings
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# data
+config/
+*.db
+*.db-*
+*.csv
+
+# packages and what is built
+node_modules/
+public/index.html
+__pycache__/
+*.pyc
+.venv/
+venv/
+dist/
+coverage/
+
+# logs, editors, systems
+*.log
+.idea/
+.vscode/
+*.sw?
+.DS_Store
+Thumbs.db
