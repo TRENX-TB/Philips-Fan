@@ -1,6 +1,7 @@
 'use strict';
 const path = require('path');
 const express = require('express');
+const { rateLimit } = require('express-rate-limit');
 const config = require('./config');
 const dbm = require('./db');
 const settings = require('./settings');
@@ -24,6 +25,9 @@ const html = fs.readFileSync(path.join(pub, 'index.html'));
 const app = express();
 app.disable('x-powered-by');
 app.set('trust proxy', config.trustProxy);
+// at most 600 requests a minute from one address, counted before anything else is done. Docker's own check goes on
+app.use(rateLimit({ windowMs: 60e3, limit: 600, standardHeaders: false, legacyHeaders: false, validate: false, skip: (req) => req.path === '/api/health',
+  handler: (req, res) => { res.set('Retry-After', '60').status(429); const error = 'Too many requests. Try again in a minute.'; if (req.path.startsWith('/api/')) res.json({ error }); else res.type('text/plain').send(error); } }));
 app.use(require('./security')({ name: 'Philips Fan', html: html.toString(), config, log,
   // what searches the network, asks other services or rewrites the data
   costlyPaths: /^\/api\/(connection\/test|philips\/scan|sensors\/list|weather\/(search|refresh)|energy\/recalculate|data\/clear|backup|reset|setup|update\/check)\/?$/i }));

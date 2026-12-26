@@ -1,10 +1,10 @@
 'use strict';
 /* What stands between the network and the app, in the order it is checked:
    1. headers that tell the browser what the page may load and who may frame it
-   2. a limit on requests per address
-   3. the address the app was opened at, so a website can't point its own name at it (DNS rebinding)
-   4. an optional login (APP_PASSWORD)
-   5. changes must come from the app's own page or from a script, not from another website (CSRF) */
+   2. the address the app was opened at, so a website can't point its own name at it (DNS rebinding)
+   3. an optional login (APP_PASSWORD)
+   4. changes must come from the app's own page or from a script, not from another website (CSRF)
+   5. a limit on the requests that make the server do a lot (index.js has the one on all requests) */
 const crypto = require('crypto');
 const net = require('net');
 
@@ -62,8 +62,8 @@ module.exports = function security({ name, html, config, log = console,
       add(key) { if (seen.size > 5000) seen.clear(); const n = (seen.get(key) || 0) + 1; seen.set(key, n); return n; },
     };
   }
-  const PER_MINUTE = 600, COSTLY_PER_MINUTE = 60, WRONG_LOGINS = 10;
-  const requests = counter(60e3), costly = counter(60e3), wrong = counter(5 * 60e3);
+  const COSTLY_PER_MINUTE = 60, WRONG_LOGINS = 10;
+  const costly = counter(60e3), wrong = counter(5 * 60e3);
 
   /* ---------- headers ---------- */
   /* The page's scripts are written into it, so the browser is given the fingerprint of each one, and of each button's
@@ -97,8 +97,6 @@ module.exports = function security({ name, html, config, log = console,
         'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
       });
       if (openPaths.test(req.path)) return next();
-      const tooMany = () => refuse(req, res.set('Retry-After', '60'), 429, 'Too many requests. Try again in a minute.');
-      if (requests.add(req.ip) > PER_MINUTE) return tooMany();
       if (!allowedHost(req.headers.host)) {
         log.warn(`refused a request for "${String(req.headers.host).slice(0, 80)}": add it to ALLOWED_HOSTS if it is yours`);
         return refuse(req, res, 403, 'This address isn’t on the app’s list. If it’s yours, add it to the ALLOWED_HOSTS setting of the container.');
@@ -110,7 +108,7 @@ module.exports = function security({ name, html, config, log = console,
         return refuse(req, res.set('WWW-Authenticate', `Basic realm="${name}", charset="UTF-8"`), 401, 'Sign in first');
       }
       if (!fromOurPage(req)) return refuse(req, res, 403, 'That request came from another website');
-      if (costlyPaths.test(req.path) && costly.add(req.ip) > COSTLY_PER_MINUTE) return tooMany();
+      if (costlyPaths.test(req.path) && costly.add(req.ip) > COSTLY_PER_MINUTE) return refuse(req, res.set('Retry-After', '60'), 429, 'Too many requests. Try again in a minute.');
       next();
     };
   }
