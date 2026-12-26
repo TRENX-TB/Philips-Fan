@@ -18,8 +18,9 @@ const NOT_HA = 'That address answered with a web page, not Home Assistant. Home 
 async function haGet(url, token, path) {
   if (!url || !token) throw new Error('Add your Home Assistant URL and token first');
   let r;
-  try { r = await fetch(url + path, { headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(8000) }); }
+  try { r = await fetch(url + path, { headers: { Authorization: `Bearer ${token}` }, redirect: 'manual', signal: AbortSignal.timeout(8000) }); }
   catch (e) { throw Object.assign(new Error(`Couldn’t reach ${url}: ${e.cause ? e.cause.code || e.cause.message : e.message}`), { unreachable: true }); }
+  if (r.status >= 300 && r.status < 400) throw Object.assign(new Error('That address sends on to another one. Enter Home Assistant’s own address'), { notHa: true });   // never followed: only the address entered is asked
   if (r.status === 401) throw new Error('Home Assistant refused the token');
   if (r.status === 404 && /^\/api\/states\//.test(path)) throw Object.assign(new Error('Not found in Home Assistant'), { status: 404 });
   const text = await r.text();

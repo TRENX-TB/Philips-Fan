@@ -80,7 +80,7 @@ test('what other websites and strangers can do', async (t) => {
     const print = (code) => `'sha256-${crypto.createHash('sha256').update(code).digest('base64')}'`;
     const accents = [...new Set([...page.matchAll(/html\[data-accent="?(\w+)/g)].map((m) => m[1]))];
     assert.equal(accents.length, 10);
-    for (const code of [...[...page.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]), ...accents.map((k) => `setAccent('${k}')`), 'handleBackNavigation()', "setPerf('high')"]) assert.ok(scripts.includes(print(code)), code.slice(0, 40));
+    for (const code of [...[...page.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script\b[^>]*>/gi)].map((m) => m[1]), ...accents.map((k) => `setAccent('${k}')`), 'handleBackNavigation()', "setPerf('high')"]) assert.ok(scripts.includes(print(code)), code.slice(0, 40));
   });
   await t.test('only home networks are searched', async () => {
     for (const subnet of ['8.8.8', '203.0.113', '172.15.0', '100.63.0', '192.169.1', '0300.0250.01']) assert.equal((await s.call('GET', `/api/philips/scan?subnet=${subnet}`)).status, 400, subnet);
@@ -100,6 +100,13 @@ test('what other websites and strangers can do', async (t) => {
     assert.equal(codes[0], 200);
     assert.equal(codes.at(-1), 429);
   });
+  await t.test('nor any address without end, the page and refused ones included', async () => {
+    const own = await startServer(t), codes = [];
+    for (let i = 0; i < 601; i++) codes.push((await own.call('GET', '/fan.webp', undefined, i % 2 ? { Host: 'evil.example' } : {})).status);
+    assert.equal(codes[0], 200);
+    assert.equal(codes.at(-1), 429);
+    assert.equal((await own.call('GET', '/api/health')).status, 200);   // Docker's own check goes on
+  });
 });
 
 test('a password, when there is one', async (t) => {
@@ -114,6 +121,7 @@ test('a password, when there is one', async (t) => {
   assert.equal(await get('/api/units', 'me:café:9'), 429);       // locked out for a while, even with the right one
   const named = await startServer(t, { MOCK_MODE: 'true', APP_PASSWORD: 'x', APP_USERNAME: 'me' });
   assert.equal((await named.call('GET', '/api/units', undefined, as('you:x'))).status, 401);
+  for (const close of ['me:', 'me:xx', 'me:x\0', '', ':x']) assert.equal((await named.call('GET', '/api/units', undefined, as(close))).status, 401, close);
   assert.equal((await named.call('GET', '/api/units', undefined, as('me:x'))).status, 200);
 });
 
@@ -135,6 +143,15 @@ test('settings', async (t) => {
     assert.deepEqual(asked, []);
     assert.equal((await s.call('POST', '/api/sensors/list', { url: other, token: 'new' })).status, 200);
     assert.deepEqual(asked, ['Bearer new']);
+  });
+  await t.test('Home Assistant can’t send the app on to another machine', async () => {
+    const on = http.createServer((q, r) => r.writeHead(302, { Location: `${other}/api/states` }).end()).listen(0, '127.0.0.3');
+    t.after(() => on.close());
+    await new Promise((r) => { on.on('listening', r); });
+    const before = asked.length, r = await s.call('POST', '/api/sensors/list', { url: `http://127.0.0.3:${on.address().port}`, token: 'new' });
+    assert.equal(r.status, 400);
+    assert.match((await r.json()).error, /sends on/);
+    assert.equal(asked.length, before);
   });
   await t.test('only what is known is saved', async () => {
     await put('{"__proto__":{"polluted":1},"nonsense":1,"units":{"unit1":{"nonsense":1,"__proto__":{"polluted":1}},"../x":{"ip":"1.1.1.1"}}}');

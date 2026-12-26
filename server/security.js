@@ -1,10 +1,10 @@
 'use strict';
 /* What stands between the network and the app, in the order it is checked:
    1. headers that tell the browser what the page may load and who may frame it
-   2. the address the app was opened at, so a website can't point its own name at it (DNS rebinding)
-   3. an optional login (APP_PASSWORD)
-   4. changes must come from the app's own page or from a script, not from another website (CSRF)
-   5. a limit on requests per address */
+   2. a limit on requests per address
+   3. the address the app was opened at, so a website can't point its own name at it (DNS rebinding)
+   4. an optional login (APP_PASSWORD)
+   5. changes must come from the app's own page or from a script, not from another website (CSRF) */
 const crypto = require('crypto');
 const net = require('net');
 
@@ -38,15 +38,19 @@ module.exports = function security({ name, html, config, log = console,
   }
 
   /* ---------- login ---------- */
-  const digest = (s) => crypto.createHash('sha256').update(s).digest();
-  const { username, password } = config.login, expected = password ? digest(`${username}:${password}`) : null;
+  const { username, password } = config.login, expected = password ? Buffer.from(`${username}:${password}`) : null;
+  function same(given) {   // compared in full, whatever its length, so the time it takes says nothing about how much was right
+    const padded = Buffer.alloc(expected.length);
+    given.copy(padded);
+    return crypto.timingSafeEqual(padded, expected) && given.length === expected.length;
+  }
   function login(req) {   // 'ok', 'none' (nothing sent yet) or 'wrong'
     if (!expected) return 'ok';
     const m = /^Basic\s+(\S+)$/i.exec(req.headers.authorization || '');
     if (!m) return 'none';
     let given = Buffer.from(m[1], 'base64').toString('utf8');
     if (!username) given = given.slice(given.indexOf(':'));   // without APP_USERNAME any name will do
-    return crypto.timingSafeEqual(digest(given), expected) ? 'ok' : 'wrong';
+    return same(Buffer.from(given)) ? 'ok' : 'wrong';
   }
 
   /* ---------- limits ---------- */
@@ -66,9 +70,9 @@ module.exports = function security({ name, html, config, log = console,
      onclick: anything else that finds its way into the page doesn't run. */
   function pagePolicy(html) {
     const accents = [...new Set([...html.matchAll(/data-accent="?(\w+)/g)].map((m) => m[1]))];   // setAccent('${name}') is one button per colour
-    const scripts = [...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+    const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script\b[^>]*>/gi)].map((m) => m[1]);
     const handlers = [...html.matchAll(/ on[a-z]+="([^"]+)"/g)].flatMap(([, code]) => (/\$\{\w+\}/.test(code) ? accents.map((a) => code.replace(/\$\{\w+\}/, a)) : [code]));
-    const prints = [...new Set([...scripts, ...handlers])].map((s) => `'sha256-${digest(s).toString('base64')}'`);
+    const prints = [...new Set([...scripts, ...handlers])].map((s) => `'sha256-${crypto.createHash('sha256').update(s).digest('base64')}'`);
     return [
       "default-src 'none'",
       `script-src 'unsafe-hashes' ${prints.join(' ')}`,
@@ -93,6 +97,8 @@ module.exports = function security({ name, html, config, log = console,
         'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
       });
       if (openPaths.test(req.path)) return next();
+      const tooMany = () => refuse(req, res.set('Retry-After', '60'), 429, 'Too many requests. Try again in a minute.');
+      if (requests.add(req.ip) > PER_MINUTE) return tooMany();
       if (!allowedHost(req.headers.host)) {
         log.warn(`refused a request for "${String(req.headers.host).slice(0, 80)}": add it to ALLOWED_HOSTS if it is yours`);
         return refuse(req, res, 403, 'This address isn’t on the app’s list. If it’s yours, add it to the ALLOWED_HOSTS setting of the container.');
@@ -104,9 +110,7 @@ module.exports = function security({ name, html, config, log = console,
         return refuse(req, res.set('WWW-Authenticate', `Basic realm="${name}", charset="UTF-8"`), 401, 'Sign in first');
       }
       if (!fromOurPage(req)) return refuse(req, res, 403, 'That request came from another website');
-      if (req.path.startsWith('/api/') && (requests.add(req.ip) > PER_MINUTE || (costlyPaths.test(req.path) && costly.add(req.ip) > COSTLY_PER_MINUTE))) {
-        return refuse(req, res.set('Retry-After', '60'), 429, 'Too many requests. Try again in a minute.');
-      }
+      if (costlyPaths.test(req.path) && costly.add(req.ip) > COSTLY_PER_MINUTE) return tooMany();
       next();
     };
   }

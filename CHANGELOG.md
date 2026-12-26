@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.2.1
+
+- Security, after GitHub's code scan: the limit on requests now covers every address of the app and counts refused ones too, a Home
+  Assistant address that sends on to another machine isn't followed, and the login no longer uses a quick hash to compare the password.
+
 ## 2.2.0
 
 - **A setup page on the first start:** it looks for your fans on the network, and you name them. Your town, time zone, energy rates, schedules
