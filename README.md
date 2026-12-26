@@ -4,8 +4,7 @@ A self-hosted remote, air-quality monitor and energy tracker for **Philips Air P
 container. It talks to the fan directly on your home network: no cloud, no account, no Home Assistant needed. Made for
 phones and tablets (add it to your Home Screen), and it works in any modern browser.
 
-Built and tested with the AMF870 3-in-1 purifier, fan and heater. Other models that speak the same protocol may connect, but
-their controls aren't mapped.
+Only tested with the AMF870 3-in-1 purifier, fan and heater.
 
 <p>
   <img src="docs/remote.webp" width="19%" alt="The remote, with the fan, its live display and the air it moves">
