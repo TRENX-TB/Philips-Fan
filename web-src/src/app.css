@@ -240,6 +240,13 @@ button.flt:active { opacity: .4; transition-duration: 0s; }
 .en-table td { border-top: var(--hair) solid var(--sep); color: var(--label); }
 @media (min-width: 740px) { .stat-grid { gap: 24px; } .stat { padding: var(--pad); } .stat-val { font-size: 26px; line-height: 32px; } }
 
+/* the chosen tab: a deep shade of the accent on light glass and a pale one on dark, or it's lost over a card of a similar colour.
+   The glass itself stays untinted. build.py has the lens draw its icons in this colour too, so nothing jumps when it lifts */
+@property --tab-on { syntax: '<color>'; inherits: true; initial-value: #000; }
+html { --tab-on: color-mix(in srgb, rgb(var(--accent)) 40%, #000); }
+html.dark { --tab-on: color-mix(in srgb, rgb(var(--accent)) 30%, #fff); }
+:is(#tab-row:not(.lens-open) .tab.is-active, #tab-row.lens-under .tab.is-under) { color: var(--tab-on); }
+
 /* ============================== Colourful ==============================
    Only the page background is coloured: a flat, vivid colour that follows what the selected fan is doing (blue Fan, teal
    Circulation, red Heating, graphite off). The cards stay standard iOS panels, white in the Light style and dark in the Dark
@@ -263,5 +270,3 @@ html.colourful .section-label { opacity: .9; }
 html.colourful :is(.ss-field, .ss-cancel) { background: var(--cell); }   /* search, straight on the colour as well */
 html.colourful .ss-results .empty, html.colourful .ss-results .empty [data-icon] { color: #fff; }
 html.colourful .section-foot { opacity: .82; }
-/* Colourful Light: the chosen tab in a deep shade of the accent, or it's lost on the bright glass */
-html.colourful:not(.dark) :is(#tab-row:not(.lens-open) .tab.is-active, #tab-row.lens-under .tab.is-under) { color: color-mix(in srgb, rgb(var(--accent)) 40%, #000); }

@@ -47,6 +47,8 @@ head = swap(head, "var LG_KEY = 'lg_';", "var LG_KEY = 'pf_';")
 engine = swap(engine, 'snap: 1, fps: 30 }', 'snap: 1, fps: 0 }')
 engine = swap(engine, "if (!T.fps) this.keepUp(", "if (this.level() !== 'low') this.keepUp(")
 engine = swap(engine, 'no colour split, 30 fps', 'no colour split')
+# the lens on the tab bar draws the chosen tab in the same colour as the tab itself (--tab-on in app.css)
+engine = swap(engine, 'const acc = this.palette().acc, d = document', "const acc = getComputedStyle(html).getPropertyValue('--tab-on'), d = document")
 # no haptics: nothing vibrates, and there is no switch for it
 engine, cuts = re.subn(r"let hapticsOn = .*?\nhapticInput\.addEventListener[^\n]*\n", 'function haptic() {}\n', engine, flags=re.S)
 engine, more = re.subn(r"function toggleHaptics\(\) \{.*?\n\}\n", '', engine, flags=re.S)

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.2.4
+
+- The chosen tab in the bar at the bottom is easier to see: a pale shade of the accent colour in the dark themes and a deep one in the
+  light themes, whatever is behind the glass.
+- The chosen tab no longer jumps to another colour when the lens lifts off the bar.
+
 ## 2.2.3
 
 - The speed bar no longer grabs your finger when you scroll past it. Tap it or slide it sideways to set the speed; up or down scrolls the
