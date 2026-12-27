@@ -4,7 +4,7 @@
 
 <p align="center">
   <b>A remote, air-quality monitor and energy tracker for Philips Air Performer fans.</b><br>
-  Self-hosted in one small Docker container. Made for iPhone and iPad.
+  Self-hosted in one small Docker container.
 </p>
 
 <p align="center">
