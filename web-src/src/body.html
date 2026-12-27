@@ -37,27 +37,6 @@
     <div class="title-row"><h2 class="large-title">Remote</h2><div class="title-acts"><button class="title-btn glass glass-btn" data-action="search" data-glm aria-label="Search"><span data-icon="search"></span></button><button id="home-edit" class="title-link">Edit</button></div></div>
     <div id="home-grid">
 
-      <div class="card pad airnow" data-card="airnow" data-title="Air Now" data-col="L" id="c-air">
-        <div class="card-head"><span class="card-cap">Air Now · Indoors</span><button class="card-link" data-goto="history">History</button></div>
-        <div class="wxc-now an-now" data-search="Air quality now" data-kw="air quality pm2.5 pm25 particles allergens gas clean purify">
-          <span class="wxc-temp tnum an-pm" data-r="pm">—</span>
-          <span class="wxc-text"><span class="l1 an-word" data-r="word">—</span><span class="l2" data-r="sub">—</span></span>
-          <span class="an-unit">PM2.5<br>µg/m³</span>
-        </div>
-        <div class="an-scale"><i data-r="mark"></i></div>
-        <div class="qv-row four">
-          <div class="qv" data-aq="allergen"><span class="qv-lbl">Allergens</span><span class="qv-val tnum" data-v>—</span></div>
-          <div class="qv" data-aq="gas"><span class="qv-lbl">Gas</span><span class="qv-val tnum" data-v>—</span></div>
-          <div class="qv" data-aq="hum"><span class="qv-lbl">Humidity</span><span class="qv-val tnum" data-v>—</span></div>
-          <div class="qv" data-aq="temp"><span class="qv-lbl">Room</span><span class="qv-val tnum" data-v>—</span></div>
-        </div>
-        <div class="an-filters" data-search="Filters" data-kw="filter clean cleaning replace replacement hepa lifetime">
-          <button class="flt" data-flt="clean" data-push="filters"><span class="ring"><svg viewBox="0 0 44 44"><circle class="bg" cx="22" cy="22" r="19"/><circle class="fg" cx="22" cy="22" r="19"/></svg><b class="tnum" data-v>—</b></span><span class="flt-text"><span class="flt-l">Cleaning</span><span class="flt-s" data-s>—</span></span><span data-icon="chev" class="chev"></span></button>
-          <button class="flt" data-flt="replace" data-push="filters"><span class="ring"><svg viewBox="0 0 44 44"><circle class="bg" cx="22" cy="22" r="19"/><circle class="fg" cx="22" cy="22" r="19"/></svg><b class="tnum" data-v>—</b></span><span class="flt-text"><span class="flt-l">Filter Life</span><span class="flt-s" data-s>—</span></span><span data-icon="chev" class="chev"></span></button>
-        </div>
-        <div class="qv-foot" id="an-foot">Tap a filter to reset it after cleaning it or fitting a new one.</div>
-      </div>
-
       <div class="card pad" data-card="climate" data-title="Controls" data-col="L" id="c-main">
         <div class="unit-head">
           <span class="tile tile-lg" data-r="tile"><span data-icon="fanFn"></span></span>
@@ -113,6 +92,27 @@
           <label class="cat-btn" data-timer="off"><span data-icon="timerOff"></span><span data-r="toff">Off Timer</span><select class="native-select" aria-label="Off timer"></select></label>
           <label class="cat-btn" data-timer="on"><span data-icon="timerOn"></span><span data-r="ton">On Timer</span><select class="native-select" aria-label="On timer"></select></label>
         </div>
+      </div>
+
+      <div class="card pad airnow" data-card="airnow" data-title="Air Now" data-col="L" id="c-air">
+        <div class="card-head"><span class="card-cap">Air Now · Indoors</span><button class="card-link" data-goto="history">History</button></div>
+        <div class="wxc-now an-now" data-search="Air quality now" data-kw="air quality pm2.5 pm25 particles allergens gas clean purify">
+          <span class="wxc-temp tnum an-pm" data-r="pm">—</span>
+          <span class="wxc-text"><span class="l1 an-word" data-r="word">—</span><span class="l2" data-r="sub">—</span></span>
+          <span class="an-unit">PM2.5<br>µg/m³</span>
+        </div>
+        <div class="an-scale"><i data-r="mark"></i></div>
+        <div class="qv-row four">
+          <div class="qv" data-aq="allergen"><span class="qv-lbl">Allergens</span><span class="qv-val tnum" data-v>—</span></div>
+          <div class="qv" data-aq="gas"><span class="qv-lbl">Gas</span><span class="qv-val tnum" data-v>—</span></div>
+          <div class="qv" data-aq="hum"><span class="qv-lbl">Humidity</span><span class="qv-val tnum" data-v>—</span></div>
+          <div class="qv" data-aq="temp"><span class="qv-lbl">Room</span><span class="qv-val tnum" data-v>—</span></div>
+        </div>
+        <div class="an-filters" data-search="Filters" data-kw="filter clean cleaning replace replacement hepa lifetime">
+          <button class="flt" data-flt="clean" data-push="filters"><span class="ring"><svg viewBox="0 0 44 44"><circle class="bg" cx="22" cy="22" r="19"/><circle class="fg" cx="22" cy="22" r="19"/></svg><b class="tnum" data-v>—</b></span><span class="flt-text"><span class="flt-l">Cleaning</span><span class="flt-s" data-s>—</span></span><span data-icon="chev" class="chev"></span></button>
+          <button class="flt" data-flt="replace" data-push="filters"><span class="ring"><svg viewBox="0 0 44 44"><circle class="bg" cx="22" cy="22" r="19"/><circle class="fg" cx="22" cy="22" r="19"/></svg><b class="tnum" data-v>—</b></span><span class="flt-text"><span class="flt-l">Filter Life</span><span class="flt-s" data-s>—</span></span><span data-icon="chev" class="chev"></span></button>
+        </div>
+        <div class="qv-foot" id="an-foot">Tap a filter to reset it after cleaning it or fitting a new one.</div>
       </div>
 
       <div class="card pad" data-card="outdoor" data-title="Outdoor Air" data-col="R" id="c-out">
