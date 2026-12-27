@@ -1,18 +1,17 @@
 <?xml version="1.0"?>
 <Container version="2">
   <Name>philips-fan</Name>
-  <Repository>philips-fan:latest</Repository>
-  <Registry/>
+  <Repository>ghcr.io/trenx-tb/philips-fan:latest</Repository>
+  <Registry>https://github.com/TRENX-TB/philips-fan/pkgs/container/philips-fan</Registry>
   <Network>host</Network>
   <MyIP/>
   <Shell>sh</Shell>
   <Privileged>false</Privileged>
-  <Support/>
-  <Project/>
+  <Support>https://github.com/TRENX-TB/philips-fan/issues</Support>
+  <Project>https://github.com/TRENX-TB/philips-fan</Project>
   <Overview>Remote control, live air quality and energy tracker for Philips Air Performer fans (AMF870 3-in-1 purifier, fan and heater). Talks to the fan directly on your local network (no cloud, no Home Assistant needed). Server-side timers and weekly schedules, history of temperature, humidity and PM2.5, a setup page on the first start, and a demo mode. Phone and tablet friendly; add it to your Home Screen. Not made or endorsed by Philips.</Overview>
   <Category>HomeAutomation: Tools:</Category>
   <WebUI>http://[IP]:[PORT:27339]/</WebUI>
-  <TemplateURL/>
   <Icon>https://raw.githubusercontent.com/TRENX-TB/philips-fan/main/public/icon-512.png</Icon>
   <ExtraParams>--restart=unless-stopped --read-only --tmpfs=/tmp --cap-drop=ALL --security-opt=no-new-privileges:true</ExtraParams>
   <PostArgs/>
@@ -20,7 +19,7 @@
   <DateInstalled/>
   <DonateText/>
   <DonateLink/>
-  <Requires>Build the image on the Unraid server first: see "Unraid" in the README.</Requires>
+  <Requires>A Philips Air Performer fan that is already on your Wi-Fi (set it up in Philips' Air+ app). Only tested with the AMF870.</Requires>
 
   <Config Name="Web UI Port" Target="27339" Default="27339" Mode="tcp" Description="Port for the web app. On a custom network (br0) the app has an IP address of its own: open http://THAT-IP:27339." Type="Port" Display="always" Required="true" Mask="false">27339</Config>
   <Config Name="Appdata" Target="/config" Default="/mnt/user/appdata/philips-fan" Mode="rw" Description="SQLite database (data.db): fan names, rates, history, schedules and timers." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/philips-fan</Config>
