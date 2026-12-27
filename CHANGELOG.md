@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.2.3
+
+- The speed bar no longer grabs your finger when you scroll past it. Tap it or slide it sideways to set the speed; up or down scrolls the
+  page and leaves the speed alone.
+
 ## 2.2.2
 
 - The theme button at the top is gone. Light, Dark and Colourful are under **More → Appearance**, and in the setup.

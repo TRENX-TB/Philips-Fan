@@ -305,7 +305,7 @@ function nudge(slot, key, value) {
   clearTimeout(nudgeT[slot]);
   nudgeT[slot] = setTimeout(() => send(slot, u.power ? { [key]: val } : { [key]: val, power: true }), 380);
 }
-/* the speed track: a tap sets that speed; a drag follows the finger and sends once on release */
+/* the speed track: a tap sets that speed; a drag to the side follows the finger and sends once on release; up or down scrolls the page */
 let spdDrag = 0;
 function renderTrack(n, auto) {
   const tr = $i('spd-track');
@@ -319,9 +319,26 @@ function trackAt(ev) { const r = $i('spd-track').getBoundingClientRect(); return
 function initTrack() {
   const tr = $i('spd-track');
   const show = (n) => { if (n !== spdDrag) { spdDrag = n; renderTrack(n, false); setNum(R($i('c-main'), 'spdbig'), String(n)); } };
-  tr.addEventListener('pointerdown', (ev) => { tr.setPointerCapture(ev.pointerId); tr.classList.add('dragging'); spdDrag = 0; show(trackAt(ev)); });
-  tr.addEventListener('pointermove', (ev) => { if (tr.classList.contains('dragging')) show(trackAt(ev)); });
-  const end = () => { if (!tr.classList.contains('dragging')) return; tr.classList.remove('dragging'); const n = spdDrag; spdDrag = 0; if (n) nudge(S.sel, 'speed', n); };
+  let from = null;   // where the press began, until it is let go
+  const grab = (ev) => { tr.setPointerCapture(ev.pointerId); tr.classList.add('dragging'); show(trackAt(ev)); };
+  const held = () => tr.classList.contains('dragging');
+  const far = (ev) => Math.hypot(ev.clientX - from.x, ev.clientY - from.y) > 10;
+  tr.addEventListener('pointerdown', (ev) => {
+    if (from || ev.button) return;
+    from = { id: ev.pointerId, x: ev.clientX, y: ev.clientY };
+    if (ev.pointerType === 'mouse') grab(ev);   // a finger may be about to scroll: wait and see which way it goes
+  });
+  tr.addEventListener('pointermove', (ev) => {
+    if (ev.pointerId !== from?.id) return;
+    if (held()) show(trackAt(ev));
+    else if (far(ev) && Math.abs(ev.clientX - from.x) > 2 * Math.abs(ev.clientY - from.y)) grab(ev);
+  });
+  const end = (ev) => {
+    if (ev.pointerId !== from?.id) return;
+    const n = ev.type !== 'pointerup' ? 0 : held() ? spdDrag : far(ev) ? 0 : trackAt(ev);   // a scroll changes nothing
+    from = null; spdDrag = 0; tr.classList.remove('dragging');
+    if (n) nudge(S.sel, 'speed', n); else renderUnit(S.sel);
+  };
   tr.addEventListener('pointerup', end); tr.addEventListener('pointercancel', end);
   tr.addEventListener('keydown', (ev) => { const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[ev.key]; if (d) { ev.preventDefault(); nudge(S.sel, 'speed', (shownSpeed(U(S.sel)) || 1) + d); } });
 }

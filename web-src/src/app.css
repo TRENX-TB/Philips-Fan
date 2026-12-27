@@ -75,7 +75,7 @@ input.field[type="time"] { width: auto; min-width: 110px; }
 .is-off .cat-btn.is-active { background: var(--fill-press); color: var(--label); }
 .is-off .mode-grid .cat-btn.is-active { box-shadow: inset 0 0 0 2px var(--mc); }
 /* the speed track: one capsule; the fill is the speed (lighter when the fan picks it), a dot marks each step */
-.spd-track { position: relative; height: 40px; margin-top: 16px; border-radius: 999px; background: radial-gradient(circle, var(--label3) 0 1.6px, transparent 2.2px) 0 0 / 10% 100% var(--fill); overflow: hidden; touch-action: none; cursor: pointer; transition: transform .35s var(--spring); }
+.spd-track { position: relative; height: 40px; margin-top: 16px; border-radius: 999px; background: radial-gradient(circle, var(--label3) 0 1.6px, transparent 2.2px) 0 0 / 10% 100% var(--fill); overflow: hidden; touch-action: pan-y; cursor: pointer; transition: transform .35s var(--spring); }
 .spd-track b { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; background: rgb(var(--ios-blue)); width: calc(var(--v, 0) * 10%); min-width: calc(min(var(--v, 0), 1) * 40px); transition: width .42s var(--spring), background-color .175s ease; }
 .spd-track i { position: absolute; right: 9px; top: 12px; bottom: 12px; width: 3px; border-radius: 2px; background: rgba(255,255,255,.9); }
 .spd-track.auto b { background: color-mix(in srgb, rgb(var(--ios-blue)) 45%, var(--cell)); }   /* solid, so the dots don't show through */
