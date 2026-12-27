@@ -27,6 +27,7 @@ FROM base
 LABEL org.opencontainers.image.title="Philips Fan" \
       org.opencontainers.image.description="Self-hosted remote, air-quality monitor and energy tracker for Philips Air Performer fans" \
       org.opencontainers.image.licenses="MIT" \
+      org.opencontainers.image.source="https://github.com/TRENX-TB/philips-fan" \
       net.unraid.docker.webui="http://[IP]:[PORT:27339]/" \
       net.unraid.docker.icon="https://raw.githubusercontent.com/TRENX-TB/philips-fan/main/public/icon-512.png"
 

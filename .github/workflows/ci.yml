@@ -79,6 +79,43 @@ jobs:
           ignore-unfixed: true
           exit-code: "1"
 
+  publish:
+    # the ready-built image that Unraid installs. Only what is on main, and only after the tests and the scan above
+    if: ${{ github.event_name == 'push' && github.repository == 'TRENX-TB/Philips-Fan' }}
+    needs: [test, image]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/trenx-tb/philips-fan
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Sign in
+        env:
+          TOKEN: ${{ github.token }}
+        run: echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+      - id: app
+        run: echo "version=$(jq -r .version package.json)" >> "$GITHUB_OUTPUT"
+      - name: Build and publish
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          push: true
+          provenance: false                 # one plain image: Unraid's own update check compares that
+          tags: |
+            ${{ env.IMAGE }}:latest
+            ${{ env.IMAGE }}:${{ steps.app.outputs.version }}
+          cache-from: type=gha
+      - name: Anyone can download it, without signing in
+        run: |
+          docker logout ghcr.io
+          docker pull -q "$IMAGE:latest"
+
   new-dependencies:
     # stops a pull request that brings in a package with a known vulnerability (free on public repositories only)
     if: ${{ github.event_name == 'pull_request' && !github.event.repository.private }}

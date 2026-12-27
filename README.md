@@ -122,15 +122,13 @@ docker run -d --name philips-fan --restart unless-stopped \
 ### Unraid
 
 ```bash
-cd /mnt/user/appdata
-git clone https://github.com/TRENX-TB/philips-fan.git philips-fan-src
-cd philips-fan-src
-docker build -t philips-fan:latest .
-cp unraid/my-philips-fan.xml /boot/config/plugins/dockerMan/templates-user/
+wget -O /boot/config/plugins/dockerMan/templates-user/my-philips-fan.xml \
+  https://raw.githubusercontent.com/TRENX-TB/philips-fan/main/unraid/my-philips-fan.xml
 ```
 
-Then **Docker → Add Container → Template → philips-fan**, check the port, the appdata folder and the time zone, and **Apply**. The last
-command is for the first time only: it would replace the settings Unraid saved for the container.
+Then **Docker → Add Container → Template → philips-fan**, check the port, the appdata folder and the time zone, and **Apply**. Unraid downloads
+the ready-built image (for Intel and AMD servers). The command is for the first time only: it would replace the settings Unraid saved for the
+container.
 
 **On br0 (a custom network)** the container has an IP address of its own, and Unraid ignores the port mapping. Give it a **Fixed IP
 address** that nothing else uses, outside your router's DHCP range, and open `http://THAT-IP:27339`, not your server's address. The
@@ -255,8 +253,8 @@ git pull
 docker compose up -d --build
 ```
 
-On Unraid: `git pull`, `docker build --pull -t philips-fan:latest .`, then the container's **Edit → Apply** (a restart alone keeps the old
-version).
+On Unraid: **Docker → Check for Updates**, then **apply update** beside philips-fan. If you built the image on the server yourself, change
+**Repository** to `ghcr.io/trenx-tb/philips-fan:latest` under the container's **Edit** once, and **Apply**; your settings and history stay.
 
 **Its dependencies:** Dependabot opens pull requests every week for the npm and Python packages, the base image and the GitHub Actions,
 and CI builds, tests and scans each one. By hand:

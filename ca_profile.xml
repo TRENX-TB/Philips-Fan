@@ -1,0 +1,7 @@
+<?xml version="1.0"?>
+<!-- Who is behind this repository, for Unraid's Community Apps. It has to be here, in the root -->
+<CommunityApplications>
+  <Profile>Hi, I'm TRENX-TB. I'm an Unraid user who makes self-hosted remotes for things around the home: they talk to the device over your own network, with no cloud and no account, and they are made for phones and tablets.</Profile>
+  <Icon>https://raw.githubusercontent.com/TRENX-TB/philips-fan/main/public/icon-512.png</Icon>
+  <WebPage>https://github.com/TRENX-TB</WebPage>
+</CommunityApplications>
