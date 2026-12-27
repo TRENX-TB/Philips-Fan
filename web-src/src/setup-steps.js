@@ -153,7 +153,7 @@ function startSetup(from) {
         <div class="row block"><span class="row-lead"><span class="tile">${svg('palette')}</span><span class="row-label">Accent Colour</span></span><div class="swatches" role="radiogroup" aria-label="Accent Colour">${ACCENTS.map(([k, c]) => `<button class="swatch" style="--c:${c}" role="radio" aria-checked="${k === (html.dataset.accent || 'green')}" aria-label="${k}" data-do="accent:${k}"></button>`).join('')}</div></div></div>
       <div class="section-foot">More, like the Liquid Glass and the text size, is under More → Appearance.</div>`,
     drawn(root, d) {
-      d.look = currentTheme();   // the button at the top changes it too
+      d.look = currentTheme();
       initSeg(root.querySelector('#setup-theme'), d.look, (v) => { setAppTheme(v); d.look = v; setTimeout(() => root.dispatchEvent(new Event('wizarddraw')), canAnimate() ? 300 : 0); });
       const tone = root.querySelector('#setup-tone');
       if (tone) initSeg(tone, load('ctone', 'dark'), setColourTone);

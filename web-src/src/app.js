@@ -147,11 +147,10 @@ function U(slot) {
 /*__FANVIZ__*/
 
 /* ------------------------------ theme: Light, Dark or Colourful ------------------------------ */
-const THEMES = ['light', 'dark', 'colourful'];
 function currentTheme() { return html.classList.contains('colourful') ? 'colourful' : html.classList.contains('dark') ? 'dark' : 'light'; }
 
 function setAppTheme(t) {
-  if (!THEMES.includes(t)) t = 'dark';
+  if (!['light', 'dark', 'colourful'].includes(t)) t = 'dark';
   const wasC = html.classList.contains('colourful');
   html.classList.toggle('colourful', t === 'colourful');
   const base = t === 'colourful' ? load('ctone', 'dark') : t;   // Colourful has its own light or dark style
@@ -166,7 +165,6 @@ function setColourTone(tone) {
   store('ctone', tone === 'light' ? 'light' : 'dark');
   if (currentTheme() === 'colourful') { sset(LG_KEY + 'theme', load('ctone', 'dark')); applyTheme(load('ctone', 'dark')); syncThemeUi(); }
 }
-function cycleTheme() { haptic(); setAppTheme(THEMES[(THEMES.indexOf(currentTheme()) + 1) % 3]); }
 /* the fan picture: Full, Side or Top (Debug) */
 function setPic(v) { html.dataset.pic = v; store('picture', v); requestAnimationFrame(() => { FanViz.resize(); refreshGlass(); }); }
 /* Debug: what the renderer is doing, every second while the screen is open */
@@ -184,7 +182,6 @@ function syncThemeUi() {
   if (segSetters.theme) segSetters.theme(t);
   if (segSetters.ctone) segSetters.ctone(html.classList.contains('dark') ? 'dark' : 'light');
   $i('colour-tone')?.classList.toggle('hidden', t !== 'colourful');
-  setIcon($i('hdr-theme-ic'), t === 'light' ? 'sun' : t === 'dark' ? 'moon' : 'palette');
   if (t === 'colourful') $i('meta-theme-color')?.setAttribute('content', getComputedStyle(html).getPropertyValue('--mbg').trim() || '#000000');
 }
 /* the glass keeps a picture of every screen; tell it that all of them changed (two separate changes of something it watches) */
@@ -321,7 +318,7 @@ function renderTrack(n, auto) {
 function trackAt(ev) { const r = $i('spd-track').getBoundingClientRect(); return clamp(Math.ceil(((ev.clientX - r.left) / r.width) * 10), 1, 10); }
 function initTrack() {
   const tr = $i('spd-track');
-  const show = (n) => { if (n !== spdDrag) { spdDrag = n; LG.haptic(); renderTrack(n, false); setNum(R($i('c-main'), 'spdbig'), String(n)); } };
+  const show = (n) => { if (n !== spdDrag) { spdDrag = n; renderTrack(n, false); setNum(R($i('c-main'), 'spdbig'), String(n)); } };
   tr.addEventListener('pointerdown', (ev) => { tr.setPointerCapture(ev.pointerId); tr.classList.add('dragging'); spdDrag = 0; show(trackAt(ev)); });
   tr.addEventListener('pointermove', (ev) => { if (tr.classList.contains('dragging')) show(trackAt(ev)); });
   const end = () => { if (!tr.classList.contains('dragging')) return; tr.classList.remove('dragging'); const n = spdDrag; spdDrag = 0; if (n) nudge(S.sel, 'speed', n); };
@@ -1241,7 +1238,6 @@ function connPayload() {
 let zoneChosen = '';
 function openZone() { zoneChosen = S.server.tz; zonePicker($i('zone-box'), zoneChosen, (z) => { zoneChosen = z; }); }
 $i('zone-save').addEventListener('click', async () => {
-  LG.haptic();
   try { S.settings = await api('PUT', '/api/settings', { timezone: zoneChosen }); await bootstrap(); LG.toast('Time zone saved', 'ok'); LG.back(); } catch (e) { fail(e); }
 });
 
@@ -1278,19 +1274,19 @@ document.addEventListener('click', async (e) => {
   const t = e.target;
   if (LG.edit && LG.edit.on && t.closest('#home-grid')) return;
   const goto = t.closest('[data-goto]');
-  if (goto) { LG.haptic(); LG.switchTab(goto.dataset.goto); return; }
+  if (goto) { LG.switchTab(goto.dataset.goto); return; }
 
   const us = t.closest('[data-unitset]');
   if (us) { e.stopPropagation(); openUnit(us.dataset.unitset, us); return; }
   if (t.closest('#unit-add')) { addFan(); return; }
   const pl = t.closest('[data-place]');
-  if (pl) { LG.haptic(); savePlace(JSON.parse(pl.dataset.place)); return; }
+  if (pl) { savePlace(JSON.parse(pl.dataset.place)); return; }
   const clr = t.closest('[data-clear]');
   if (clr) { clearData(clr); return; }
   // Find Fans results: add a new fan with that address, or use it for the fan being edited
   const ipa = t.closest('[data-ipadd]');
   if (ipa) {
-    e.stopPropagation(); LG.haptic();
+    e.stopPropagation();
     const row = ipa.closest('[data-ip]'), name = (row && row.dataset.ipname) || 'Fan';
     try {
       const free = SLOTS.find((s2) => !((S.settings.units[s2] || {}).ip));
@@ -1301,27 +1297,25 @@ document.addEventListener('click', async (e) => {
   }
   const ipb = t.closest('[data-ip]');
   if (ipb) {
-    LG.haptic();
     if (LG.screen === 'unit') { $i('unit-ip').value = ipb.dataset.ip; saveIp(unitScreenSlot, ipb.dataset.ip); }
     else { const free = SLOTS.find((s2) => !($(`[data-cnip="${s2}"]`) || {}).value) || SLOTS[0]; const inp = $(`[data-cnip="${free}"]`); if (inp) inp.value = ipb.dataset.ip; LG.toast(`${nm(free)} → ${ipb.dataset.ip}. Tap Save & Connect`, 'ok'); }
     return;
   }
 
   const slot = S.sel, u = U(slot);
-  if (t.closest('[data-power]')) { e.stopPropagation(); LG.haptic(); send(slot, { power: !u.power }); return; }
+  if (t.closest('[data-power]')) { e.stopPropagation(); send(slot, { power: !u.power }); return; }
   const ts = t.closest('[data-tstep]');
-  if (ts) { LG.haptic(); nudge(slot, 'target', Number(u.target) + Number(ts.dataset.tstep)); return; }
+  if (ts) { nudge(slot, 'target', Number(u.target) + Number(ts.dataset.tstep)); return; }
   const ss = t.closest('[data-sstep]');
-  if (ss) { LG.haptic(); nudge(slot, 'speed', (shownSpeed(u) || 1) + Number(ss.dataset.sstep)); return; }
+  if (ss) { nudge(slot, 'speed', (shownSpeed(u) || 1) + Number(ss.dataset.sstep)); return; }
   const fn = t.closest('[data-setfunc]');
-  if (fn) { LG.haptic(); send(slot, u.power ? { func: fn.dataset.setfunc } : { func: fn.dataset.setfunc, power: true }); return; }
+  if (fn) { send(slot, u.power ? { func: fn.dataset.setfunc } : { func: fn.dataset.setfunc, power: true }); return; }
   const md = t.closest('[data-setmode]');
-  if (md) { LG.haptic(); const m = md.dataset.setmode; send(slot, u.power ? { mode: m } : { mode: m, power: true }); if (m === 'turbo') LG.toast('Turbo: Circulation at top speed, every outlet open', 'info'); return; }
+  if (md) { const m = md.dataset.setmode; send(slot, u.power ? { mode: m } : { mode: m, power: true }); if (m === 'turbo') LG.toast('Turbo: Circulation at top speed, every outlet open', 'info'); return; }
   const oc = t.closest('[data-osc]');
-  if (oc) { LG.haptic(); send(slot, { oscillation: Number(oc.dataset.osc) }); return; }
+  if (oc) { send(slot, { oscillation: Number(oc.dataset.osc) }); return; }
   const op = t.closest('[data-opt]');
   if (op) {
-    LG.haptic();
     const k = op.dataset.opt;
     if (k === 'childLock') { send(slot, { childLock: !u.childLock }); LG.toast(u.childLock ? 'Child lock off' : 'Child lock on: the buttons on the fan are locked (the app and remote still work)', 'ok'); }
     return;
@@ -1330,7 +1324,7 @@ document.addEventListener('click', async (e) => {
   if (raw) { openRaw(raw.dataset.raw, raw); return; }
   const stg = t.closest('[data-schedtoggle]');
   if (stg) {
-    e.stopPropagation(); LG.haptic();
+    e.stopPropagation();
     const id = Number(stg.dataset.schedtoggle), sc = S.schedules.find((x) => x.id === id);
     setSwitch(stg.querySelector('.switch'), !sc.enabled);
     try { await api('PUT', `/api/schedules/${id}`, { enabled: !sc.enabled }); } catch (err) { fail(err); setSwitch(stg.querySelector('.switch'), sc.enabled); }
@@ -1352,10 +1346,10 @@ document.addEventListener('click', async (e) => {
     return;
   }
   const day = t.closest('[data-day]');
-  if (day) { LG.haptic(); const d = Number(day.dataset.day); ed.days = ed.days.includes(d) ? ed.days.filter((x) => x !== d) : [...ed.days, d]; renderEditor(); return; }
-  if (t.closest('#en-tablebtn')) { LG.haptic(); S.en.table = !S.en.table; renderEnergy(); return; }
+  if (day) { const d = Number(day.dataset.day); ed.days = ed.days.includes(d) ? ed.days.filter((x) => x !== d) : [...ed.days, d]; renderEditor(); return; }
+  if (t.closest('#en-tablebtn')) { S.en.table = !S.en.table; renderEnergy(); return; }
   const hit = t.closest('#en-chart .hit');
-  if (hit) { LG.haptic(); const i = Number(hit.dataset.i); S.en.pick = S.en.pick === i ? null : i; renderEnergy(); }
+  if (hit) { const i = Number(hit.dataset.i); S.en.pick = S.en.pick === i ? null : i; renderEnergy(); }
 });
 document.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('div[role=button]')) { e.preventDefault(); e.target.click(); } });
 
@@ -1371,7 +1365,6 @@ $i('en-chart').addEventListener('pointerleave', (e) => { if (e.pointerType === '
 // header: All Off (tap twice)
 let allOffArm = 0;
 $i('hdr-alloff').addEventListener('click', async () => {
-  LG.haptic();
   if (Date.now() - allOffArm > 3000) { allOffArm = Date.now(); LG.toast(SLOTS.length > 1 ? 'Tap again to turn every fan off' : 'Tap again to turn it off', 'warn'); return; }
   allOffArm = 0;
   if (demo) { await send(S.sel, { power: false }); return; }
@@ -1380,23 +1373,22 @@ $i('hdr-alloff').addEventListener('click', async () => {
 
 $i('screen-filters').addEventListener('click', (ev) => { const b = ev.target.closest('[data-freset]'); if (b) confirmTap(b, 'Tap Again to Reset', () => resetFilter(b)); });
 segSetters.pic = initSeg($i('dbg-pic'), html.dataset.pic || 'top', setPic);
-$i('demo-row').addEventListener('click', () => { LG.haptic(); setDemo(!demo); });
-$i('demo-acts').addEventListener('click', (ev) => { const b = ev.target.closest('[data-demo]'); if (b) { LG.haptic(); demoAct(b.dataset.demo); } });
+$i('demo-row').addEventListener('click', () => { setDemo(!demo); });
+$i('demo-acts').addEventListener('click', (ev) => { const b = ev.target.closest('[data-demo]'); if (b) { demoAct(b.dataset.demo); } });
 // room sensors
-$i('rs-units').addEventListener('change', (e) => { showSensor(e.target); LG.haptic(); });
-$i('rs-find').addEventListener('click', () => { LG.haptic(); findSensors(false); });
-$i('rs-save').addEventListener('click', () => { LG.haptic(); saveSensors(); });
+$i('rs-units').addEventListener('change', (e) => { showSensor(e.target); });
+$i('rs-find').addEventListener('click', () => { findSensors(false); });
+$i('rs-save').addEventListener('click', () => { saveSensors(); });
 
 // outdoor weather
-$i('wx-search').addEventListener('click', () => { LG.haptic(); searchPlaces(); });
+$i('wx-search').addEventListener('click', () => { searchPlaces(); });
 $i('wx-q').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); searchPlaces(); } });
 
 // timers: Off Timer is the fan's own, On Timer runs on the server
-$i('c-main').querySelector('[data-light] select').addEventListener('change', (e) => { LG.haptic(); send(S.sel, { light: Number(e.target.value) }); });
+$i('c-main').querySelector('[data-light] select').addEventListener('change', (e) => { send(S.sel, { light: Number(e.target.value) }); });
 $$('[data-timer] select').forEach((sel) => sel.addEventListener('change', async () => {
   const kind = sel.closest('[data-timer]').dataset.timer, sl = S.sel, v2 = sel.value;
   sel.value = '';
-  LG.haptic();
   try {
     if (kind === 'off') {
       if (v2 === 'cancel') { await send(sl, { timer: 0 }); LG.toast('Off timer cancelled', 'ok'); }
@@ -1407,11 +1399,10 @@ $$('[data-timer] select').forEach((sel) => sel.addEventListener('change', async 
     renderTimers();
   } catch (err) { fail(err); }
 }));
-$i('unit-sel').addEventListener('change', (e) => { LG.haptic(); setSel(e.target.value); });
+$i('unit-sel').addEventListener('change', (e) => { setSel(e.target.value); });
 
 // add / remove fans (More)
 async function addFan() {
-  LG.haptic();
   try {
     const nu = await api('POST', '/api/units', { name: `Fan ${SLOTS.length + 1}` });
     S.units[nu.slot] = nu; if (!SLOTS.includes(nu.slot)) SLOTS = [...SLOTS, nu.slot];
@@ -1439,24 +1430,22 @@ function clearData(btn) {
   });
 }
 
-['rt-cur', 'ed-unit', 'ed-speed', 'ed-osc'].forEach((id) => $i(id).addEventListener('change', () => { mirror($i(id)); LG.haptic(); }));
+['rt-cur', 'ed-unit', 'ed-speed', 'ed-osc'].forEach((id) => $i(id).addEventListener('change', () => { mirror($i(id)); }));
 
 // the fan's screen
 $i('unit-name-save').addEventListener('click', async () => {
-  LG.haptic();
   try { S.units[unitScreenSlot] = await api('PATCH', `/api/units/${unitScreenSlot}`, { name: $i('unit-name').value }); $i('unit-name').blur(); renderNames(); renderUnit(unitScreenSlot); LG.toast('Name saved', 'ok'); } catch (err) { fail(err); }
 });
 $i('unit-name').addEventListener('keydown', (e) => { if (e.key === 'Enter') $i('unit-name-save').click(); });
-$i('unit-beep').addEventListener('click', () => { LG.haptic(); const u = U(unitScreenSlot); setSwitch($i('unit-beep-sw'), !u.beep); send(unitScreenSlot, { beep: !u.beep }); });
-$i('unit-scan').addEventListener('click', () => { LG.haptic(); scanInto($i('unit-scan-list'), scanSubnet(), unitScreenSlot); });
-$i('unit-ip-save').addEventListener('click', () => { LG.haptic(); saveIp(unitScreenSlot, $i('unit-ip').value); });
+$i('unit-beep').addEventListener('click', () => { const u = U(unitScreenSlot); setSwitch($i('unit-beep-sw'), !u.beep); send(unitScreenSlot, { beep: !u.beep }); });
+$i('unit-scan').addEventListener('click', () => { scanInto($i('unit-scan-list'), scanSubnet(), unitScreenSlot); });
+$i('unit-ip-save').addEventListener('click', () => { saveIp(unitScreenSlot, $i('unit-ip').value); });
 $i('unit-ip').addEventListener('keydown', (e) => { if (e.key === 'Enter') $i('unit-ip-save').click(); });
-$i('raw-copy').addEventListener('click', async () => { LG.haptic(); LG.toast((await copyText(JSON.stringify(rawData, null, 2))) ? 'Copied' : 'Copy failed', 'ok'); });
+$i('raw-copy').addEventListener('click', async () => { LG.toast((await copyText(JSON.stringify(rawData, null, 2))) ? 'Copied' : 'Copy failed', 'ok'); });
 
 // rates
 $i('rt-cur').addEventListener('change', () => $$('.rt-sym').forEach((x) => setText(x, $i('rt-cur').value)));
 $i('rt-save').addEventListener('click', async () => {
-  LG.haptic();
   const n = (id) => Number(String($i(id).value).replace(',', '.'));
   try {
     S.settings = await api('PUT', '/api/settings', { currency: $i('rt-cur').value, tariff: rateTariff, flatRate: n('rt-flat-rate'), peakRate: n('rt-peak'), offPeakRate: n('rt-off'), offPeakStart: $i('rt-off-start').value, offPeakEnd: $i('rt-off-end').value, watts: { heat: n('rt-w-heat'), fanMax: n('rt-w-fan') } });
@@ -1469,12 +1458,10 @@ $i('rt-recalc').addEventListener('click', (e) => confirmTap(e.currentTarget, 'Ta
 
 // connection
 $i('cn-scan').addEventListener('click', async () => {
-  LG.haptic();
   $i('cn-found-wrap').classList.remove('hidden');
   await scanInto($i('cn-found'), $i('cn-subnet').value.trim() || scanSubnet(), null);
 });
 $i('cn-test').addEventListener('click', async (e) => {
-  LG.haptic();
   const btn = e.currentTarget; btn.disabled = true; setText(btn.lastChild, 'Testing…');
   try {
     const r = await api('POST', '/api/connection/test', connPayload());
@@ -1485,16 +1472,14 @@ $i('cn-test').addEventListener('click', async (e) => {
   btn.disabled = false; setText(btn.lastChild, 'Test Connection');
 });
 $i('cn-save').addEventListener('click', async () => {
-  LG.haptic();
   try { S.settings = await api('PUT', '/api/settings', connPayload()); renderConnForm(); LG.toast('Saved · connecting…', 'ok'); } catch (err) { fail(err); }
 });
 
 // schedule editor
 $('#sched-add-top').addEventListener('click', (e) => openEditor(null, e.currentTarget));
-$i('ed-tdown').addEventListener('click', () => { LG.haptic(); ed.action.target = clamp(Number(ed.action.target) - 1, 1, 37); renderEditor(); });
-$i('ed-tup').addEventListener('click', () => { LG.haptic(); ed.action.target = clamp(Number(ed.action.target) + 1, 1, 37); renderEditor(); });
+$i('ed-tdown').addEventListener('click', () => { ed.action.target = clamp(Number(ed.action.target) - 1, 1, 37); renderEditor(); });
+$i('ed-tup').addEventListener('click', () => { ed.action.target = clamp(Number(ed.action.target) + 1, 1, 37); renderEditor(); });
 $i('ed-save').addEventListener('click', async () => {
-  LG.haptic();
   const on = ed.action.power !== false, f = ed.action.func || 'fan';
   let action = { power: false };
   if (on) {
@@ -1521,16 +1506,16 @@ function pickClimate(e) {
   const i = Math.max(0, Math.min(n - 1, Math.round(((e.clientX - box.left) / box.width) * (n - 1))));
   if (i !== S.cl.pick) { S.cl.pick = i; renderClimate(); }
 }
-$i('cl-chart').addEventListener('click', (e) => { LG.haptic(); pickClimate(e); });
+$i('cl-chart').addEventListener('click', (e) => { pickClimate(e); });
 $i('cl-chart').addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' || e.buttons) pickClimate(e); });
 $i('cl-chart').addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && S.cl.pick != null) { S.cl.pick = null; renderClimate(); } });
 
 // ‹ › and Today, on Usage and History
 for (const [id, st, reload] of [['en', S.en, loadEnergy], ['cl', S.cl, loadClimate]]) {
   const go = (date) => { st.date = date; st.pick = null; reload(); };
-  $i(`${id}-prev`).addEventListener('click', () => { LG.haptic(); if (st.data) go(st.data.prev); });
-  $i(`${id}-next`).addEventListener('click', () => { LG.haptic(); if (st.data && st.data.canNext) go(st.data.next); });
-  $i(`${id}-today`).addEventListener('click', () => { LG.haptic(); go(null); });
+  $i(`${id}-prev`).addEventListener('click', () => { if (st.data) go(st.data.prev); });
+  $i(`${id}-next`).addEventListener('click', () => { if (st.data && st.data.canNext) go(st.data.next); });
+  $i(`${id}-today`).addEventListener('click', () => { go(null); });
 }
 
 /* ------------------------------ data loading & live updates ------------------------------ */

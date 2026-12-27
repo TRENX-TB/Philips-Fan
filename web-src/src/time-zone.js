@@ -85,12 +85,12 @@ async function zonePicker(box, value, pick) {
     at = { x, y }; value = zoneAt(w, x, y); words(); place();
   }
   let held = false;
-  map.addEventListener('pointerdown', (e) => { if (e.target.closest('.tz-zoom') || (e.button && e.pointerType === 'mouse')) return; held = true; cancelAnimationFrame(anim); map.setPointerCapture(e.pointerId); pin.classList.add('held'); LG.haptic(); drag(e); });
+  map.addEventListener('pointerdown', (e) => { if (e.target.closest('.tz-zoom') || (e.button && e.pointerType === 'mouse')) return; held = true; cancelAnimationFrame(anim); map.setPointerCapture(e.pointerId); pin.classList.add('held'); drag(e); });
   map.addEventListener('pointermove', (e) => { if (held) drag(e); });
   for (const end of ['pointerup', 'pointercancel']) map.addEventListener(end, () => { if (!held) return; held = false; pin.classList.remove('held'); choose(value); });
-  zoomBtn.addEventListener('click', () => { LG.haptic(); zoomed = !zoomed; zoomBtn.innerHTML = icon(zoomed ? 'minus' : 'plus'); setAttr(zoomBtn, 'aria-label', zoomed ? 'Zoom out' : 'Zoom in'); look(); });
-  sel.addEventListener('change', (e) => { e.stopPropagation(); LG.haptic(); choose(sel.value); });
-  if (here) box.querySelector('.tz-here').addEventListener('click', () => { LG.haptic(); choose(here); });
+  zoomBtn.addEventListener('click', () => { zoomed = !zoomed; zoomBtn.innerHTML = icon(zoomed ? 'minus' : 'plus'); setAttr(zoomBtn, 'aria-label', zoomed ? 'Zoom out' : 'Zoom in'); look(); });
+  sel.addEventListener('change', (e) => { e.stopPropagation(); choose(sel.value); });
+  if (here) box.querySelector('.tz-here').addEventListener('click', () => { choose(here); });
   const clock = setInterval(() => { if (box.isConnected && sel.isConnected) words(); else clearInterval(clock); }, 10000);
   choose(value, true);
 }

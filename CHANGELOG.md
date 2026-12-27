@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.2.2
+
+- The theme button at the top is gone. Light, Dark and Colourful are under **More → Appearance**, and in the setup.
+- Haptics are gone: the app no longer vibrates when you tap, and the switch for it is no longer under Appearance.
+
 ## 2.2.1
 
 - Security, after GitHub's code scan: the limit on requests now covers every address of the app and counts refused ones too, a Home

@@ -47,6 +47,14 @@ head = swap(head, "var LG_KEY = 'lg_';", "var LG_KEY = 'pf_';")
 engine = swap(engine, 'snap: 1, fps: 30 }', 'snap: 1, fps: 0 }')
 engine = swap(engine, "if (!T.fps) this.keepUp(", "if (this.level() !== 'low') this.keepUp(")
 engine = swap(engine, 'no colour split, 30 fps', 'no colour split')
+# no haptics: nothing vibrates, and there is no switch for it
+engine, cuts = re.subn(r"let hapticsOn = .*?\nhapticInput\.addEventListener[^\n]*\n", 'function haptic() {}\n', engine, flags=re.S)
+engine, more = re.subn(r"function toggleHaptics\(\) \{.*?\n\}\n", '', engine, flags=re.S)
+if (cuts, more) != (1, 1): sys.exit(f'{kit.name}: the haptics are not where they were. Has the kit changed?')
+engine = swap(engine, " hapticsOn = true; setSwitchId('sw-haptics', true);", '')
+engine = swap(engine, "    setSwitchId('sw-haptics', hapticsOn);\n", '')
+engine = swap(engine, '  haptic: () => haptic(),\n', '')
+styles = re.sub(r'/\* Hidden haptic switch.*?\*/\n#haptic \{[^\n]*\n', '', styles)
 
 SCRIPTS = ['app.js', 'time-zone.js', 'settings-extras.js', 'wizard.js', 'setup-steps.js', 'boot.js']   # boot.js starts it all, so it's last
 css, body = styles + ''.join(map(read, ['app.css', 'setup.css', 'time-zone.css'])), read('body.html')

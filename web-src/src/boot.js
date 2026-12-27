@@ -4,7 +4,7 @@ segSetters.enMetric = initSeg($i('en-metric'), S.en.metric, (v) => { S.en.metric
 segSetters.clView = initSeg($i('cl-view'), S.cl.view, (v) => { S.cl.view = v; S.cl.pick = null; store('cv', v); loadClimate(); });
 segSetters.clMetric = initSeg($i('cl-metric'), S.cl.metric, (v) => { S.cl.metric = v; S.cl.pick = null; store('cm', v); renderClimate(); });
 segSetters.rtTariff = initSeg($i('rt-tariff'), 'flat', (v) => { rateTariff = v; showTariff(); });
-segSetters.unitIndex = initSeg($i('unit-index'), 'pm25', (k) => { LG.haptic(); send(unitScreenSlot, { displayIndex: k }); });
+segSetters.unitIndex = initSeg($i('unit-index'), 'pm25', (k) => { send(unitScreenSlot, { displayIndex: k }); });
 segSetters.theme = initSeg($i('seg-theme'), currentTheme(), (t) => setAppTheme(t));
 // a button on the Remote that becomes the chosen one springs (a tap, or a change made on the fan)
 new MutationObserver((ms) => {
