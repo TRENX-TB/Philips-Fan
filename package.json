@@ -1,6 +1,6 @@
 {
   "name": "philips-fan",
-  "version": "2.2.1",
+  "version": "2.2.2",
   "description": "Self-hosted remote, air-quality monitor and energy tracker for Philips Air Performer fans (AMF870), on the local network",
   "main": "server/index.js",
   "private": true,

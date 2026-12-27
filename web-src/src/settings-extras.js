@@ -29,7 +29,7 @@ function settingsExtras(state) {
   setSwitch($i('sw-demo'), !!st.demo);
   if (!first) return;
 
-  const on = (id, event, fn) => { const el = $i(id); el.addEventListener(event, (e) => { LG.haptic(); Promise.resolve(fn(e, el)).catch(fail); }); };
+  const on = (id, event, fn) => { const el = $i(id); el.addEventListener(event, (e) => { Promise.resolve(fn(e, el)).catch(fail); }); };
   const change = async (patch) => settingsExtras({ settings: await extras.save(patch) });
   on('up-check', 'click', async (e, el) => {
     el.disabled = true;
