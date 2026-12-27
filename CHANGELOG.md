@@ -4,6 +4,7 @@
 
 - The speed bar no longer grabs your finger when you scroll past it. Tap it or slide it sideways to set the speed; up or down scrolls the
   page and leaves the speed alone.
+- The fan is now the first card on Remote, above Air Now. An order you chose yourself with **Edit** stays as it is.
 
 ## 2.2.2
 
