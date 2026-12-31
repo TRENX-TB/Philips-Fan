@@ -4,6 +4,7 @@
 
 - Far fewer writes to the disk: the readings are saved together every 10 minutes, not every minute. The graphs stay up to date to the
   minute. If the power goes, at most the last 10 minutes of history are lost; a normal stop or update loses nothing.
+- The ready-built image always has Alpine's latest security fixes.
 
 ## 2.2.4
 

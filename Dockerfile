@@ -23,7 +23,7 @@ COPY web-src ./
 RUN npm run build
 
 # ---- what runs: no compilers, no build tools
-FROM base
+FROM base AS app
 LABEL org.opencontainers.image.title="Philips Fan" \
       org.opencontainers.image.description="Self-hosted remote, air-quality monitor and energy tracker for Philips Air Performer fans" \
       org.opencontainers.image.licenses="MIT" \
