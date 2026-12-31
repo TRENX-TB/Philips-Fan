@@ -3,13 +3,18 @@
    Philips fans don't report their power, so every minute each fan's draw is estimated from what it is doing and
    integrated over time. kWh and cost are stored per unit per local hour; cost uses the rate that applied at that
    moment (flat or peak/off-peak). */
-const { db, slots, kvGet, kvSet } = require('./db');
+const { db, slots, kvGet, kvSet, save, onSave } = require('./db');
 const settings = require('./settings');
 const { outdoorAt } = require('./adapters/mock');
 
-const upsert = db.prepare(`INSERT INTO energy (unit, hour, kwh, cost) VALUES (?, ?, ?, ?)
-  ON CONFLICT(unit, hour) DO UPDATE SET kwh = kwh + excluded.kwh, cost = cost + excluded.cost`);
-const rowsBetween = db.prepare('SELECT unit, hour, kwh, cost FROM energy WHERE hour >= ? AND hour < ? ORDER BY hour');
+// energy_new: not on the disk yet (db.js). An hour can be in both; energy_all is the two together
+db.exec(`CREATE TEMP TABLE energy_new (unit, hour, kwh, cost, PRIMARY KEY (unit, hour));
+  CREATE TEMP VIEW energy_all AS SELECT unit, hour, kwh, cost FROM energy UNION ALL SELECT unit, hour, kwh, cost FROM energy_new`);
+const ADD = 'ON CONFLICT(unit, hour) DO UPDATE SET kwh = kwh + excluded.kwh, cost = cost + excluded.cost';
+const upsert = db.prepare(`INSERT INTO energy_new VALUES (?, ?, ?, ?) ${ADD}`);
+const keep = db.prepare(`INSERT INTO energy (unit, hour, kwh, cost) SELECT unit, hour, kwh, cost FROM energy_new WHERE true ${ADD}`), empty = db.prepare('DELETE FROM energy_new');
+onSave(() => { keep.run(); empty.run(); });
+const rowsBetween = db.prepare('SELECT unit, hour, kwh, cost FROM energy_all WHERE hour >= ? AND hour < ? ORDER BY hour');
 
 const hourStart = (ts) => { const d = new Date(ts); d.setMinutes(0, 0, 0); return Math.floor(d.getTime() / 1000); };
 
@@ -100,8 +105,8 @@ function series(view, dateStr) {
   };
 }
 
-const sumBetween = db.prepare('SELECT unit, SUM(kwh) kwh, SUM(cost) cost FROM energy WHERE hour >= ? AND hour < ? GROUP BY unit');
-const sumAll = db.prepare('SELECT unit, SUM(kwh) kwh, SUM(cost) cost, MIN(hour) first FROM energy GROUP BY unit');
+const sumBetween = db.prepare('SELECT unit, SUM(kwh) kwh, SUM(cost) cost FROM energy_all WHERE hour >= ? AND hour < ? GROUP BY unit');
+const sumAll = db.prepare('SELECT unit, SUM(kwh) kwh, SUM(cost) cost, MIN(hour) first FROM energy_all GROUP BY unit');
 function summary() {
   const t0 = parseDate();
   const m0 = new Date(t0.getFullYear(), t0.getMonth(), 1);
@@ -123,6 +128,7 @@ function summary() {
 }
 
 function recalculateCosts() {
+  save();
   const s = settings.get();
   const rows = db.prepare('SELECT unit, hour, kwh FROM energy').all();
   const upd = db.prepare('UPDATE energy SET cost = ? WHERE unit = ? AND hour = ?');
@@ -131,6 +137,7 @@ function recalculateCosts() {
 }
 
 function csv(unit, names) {
+  save();
   const rows = db.prepare(`SELECT unit, hour, kwh, cost FROM energy ${unit ? 'WHERE unit = ?' : ''} ORDER BY hour, unit`).all(...(unit ? [unit] : []));
   const lines = ['hour_start_local,unit,unit_name,kwh,cost'];
   for (const r of rows) {
@@ -169,6 +176,7 @@ function seedDemoHistory(days = 400) {
       });
     }
   })();
+  save();
   kvSet('energy.demo', true);
   return count;
 }

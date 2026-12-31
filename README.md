@@ -173,6 +173,8 @@ account. Only the coordinates of the town are sent.
 
 <details><summary><b>How energy is counted</b></summary>
 
+Readings are saved to the disk every 10 minutes, and when the app stops.
+
 Philips fans don't report their power, so every minute it is estimated from what the fan is doing: the heater (2,200 W on the AMF870) eases
 off as the room reaches the target, and the fan itself draws a few watts at low speed up to about 40 W at speed 10. Both figures can be
 changed under **Usage → Rates**. The cost uses the rate at that moment; **Recalculate History** prices everything again.

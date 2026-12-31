@@ -20,6 +20,7 @@ db.pragma('journal_mode = WAL');
 for (const f of [file, `${file}-wal`, `${file}-shm`]) { try { fs.chmodSync(f, 0o660); } catch (e) {} }
 db.pragma('synchronous = NORMAL');
 db.pragma('foreign_keys = ON');
+db.pragma('temp_store = MEMORY');
 
 db.exec(`
 CREATE TABLE IF NOT EXISTS units (
@@ -79,6 +80,7 @@ if (!db.prepare("SELECT 1 FROM kv WHERE key = 'units.seeded'").get()) seed();
 /* Back to a new install. The space is overwritten, so a deleted token and readings can't be read back out of the file. */
 function wipe() {
   const has = (key) => db.prepare('SELECT 1 FROM kv WHERE key = ?').get(key), old = has('port.old') || !has('setup.fresh');
+  save();
   db.pragma('secure_delete = ON');
   db.transaction(() => {
     for (const t of ['units', 'kv', 'energy', 'climate', 'schedules', 'timers', 'events']) db.prepare(`DELETE FROM ${t}`).run();
@@ -94,8 +96,16 @@ const getKv = db.prepare('SELECT value FROM kv WHERE key = ?');
 const qSlots = db.prepare('SELECT slot FROM units ORDER BY pos, rowid');
 const setKv = db.prepare('INSERT INTO kv (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value');
 
+/* Each minute's readings wait in memory, in temporary tables that the graphs read together with the saved ones, and go to the
+   disk every 10 minutes, when the app stops, and before anything that needs them all in one place (an export, clearing) */
+const savers = [];
+const save = db.transaction(() => { for (const fn of savers) fn(); });
+setInterval(() => { try { save(); } catch (e) { log.warn('saving the readings:', e.message); } }, 10 * 60e3).unref();
+
 module.exports = {
   db,
+  save,
+  onSave(fn) { savers.push(fn); },
   file,
   wipe,
   kvGet(key, def) {
@@ -105,5 +115,5 @@ module.exports = {
   },
   kvSet(key, value) { setKv.run(key, JSON.stringify(value)); },
   slots: () => qSlots.all().map((r) => r.slot),   // the fans, in the order they were added
-  close() { try { db.close(); } catch (e) { log.warn(e.message); } },
+  close() { try { save(); db.close(); } catch (e) { log.warn(e.message); } },
 };

@@ -1,9 +1,9 @@
 'use strict';
 /* Room log: temperature, humidity, outdoor temperature, and the fan's air-quality readings (PM2.5, allergen index,
    gas level) for each fan.
-   Every minute's reading is folded into a 5-minute row (sum, count, min, max), stored in SQLite
-   (/config/data.db), so averages over any period can be worked out exactly. */
-const { db, slots, kvGet, kvSet } = require('./db');
+   Every minute's reading is folded into a 5-minute row (sum, count, min, max), saved in SQLite
+   (/config/data.db) every 10 minutes, so averages over any period can be worked out exactly. */
+const { db, slots, kvGet, kvSet, save, onSave } = require('./db');
 const { outdoorAt } = require('./adapters/mock');
 
 db.exec(`
@@ -27,9 +27,10 @@ const COLS = 'unit, ts, t_sum, t_n, t_min, t_max, h_sum, h_n, h_min, h_max, o_su
 
 const SLOT = 300;
 const pick = (a, b, fn) => `CASE WHEN ${b} IS NULL THEN ${a} WHEN ${a} IS NULL THEN ${b} ELSE ${fn}(${a}, ${b}) END`;
-const upsert = db.prepare(`INSERT INTO climate (${COLS})
-  VALUES (@unit, @ts, @t, @tn, @t, @t, @h, @hn, @h, @h, @o, @on, @p, @pn, @p, @a, @an, @g, @gn, @op, @opn, @oq, @oqn)
-  ON CONFLICT(unit, ts) DO UPDATE SET
+// climate_new: not on the disk yet (db.js). A slot can be in both; climate_all is the two together
+db.exec(`CREATE TEMP TABLE climate_new (${COLS}, PRIMARY KEY (unit, ts));
+  CREATE TEMP VIEW climate_all AS SELECT ${COLS} FROM climate UNION ALL SELECT ${COLS} FROM climate_new`);
+const ADD = `ON CONFLICT(unit, ts) DO UPDATE SET
     t_sum = COALESCE(t_sum, 0) + COALESCE(excluded.t_sum, 0), t_n = t_n + excluded.t_n,
     t_min = ${pick('t_min', 'excluded.t_min', 'MIN')}, t_max = ${pick('t_max', 'excluded.t_max', 'MAX')},
     h_sum = COALESCE(h_sum, 0) + COALESCE(excluded.h_sum, 0), h_n = h_n + excluded.h_n,
@@ -39,7 +40,11 @@ const upsert = db.prepare(`INSERT INTO climate (${COLS})
     a_sum = COALESCE(a_sum, 0) + COALESCE(excluded.a_sum, 0), a_n = a_n + excluded.a_n,
     g_sum = COALESCE(g_sum, 0) + COALESCE(excluded.g_sum, 0), g_n = g_n + excluded.g_n,
     op_sum = COALESCE(op_sum, 0) + COALESCE(excluded.op_sum, 0), op_n = op_n + excluded.op_n,
-    oq_sum = COALESCE(oq_sum, 0) + COALESCE(excluded.oq_sum, 0), oq_n = oq_n + excluded.oq_n`);
+    oq_sum = COALESCE(oq_sum, 0) + COALESCE(excluded.oq_sum, 0), oq_n = oq_n + excluded.oq_n`;
+const upsert = db.prepare(`INSERT INTO climate_new (${COLS})
+  VALUES (@unit, @ts, @t, @tn, @t, @t, @h, @hn, @h, @h, @o, @on, @p, @pn, @p, @a, @an, @g, @gn, @op, @opn, @oq, @oqn) ${ADD}`);
+const keep = db.prepare(`INSERT INTO climate (${COLS}) SELECT ${COLS} FROM climate_new WHERE true ${ADD}`), empty = db.prepare('DELETE FROM climate_new');
+onSave(() => { keep.run(); empty.run(); });
 
 const num = (v) => (v === null || v === undefined || !isFinite(v) ? null : Number(v));
 function sample(unit, st, now = Date.now()) {
@@ -74,11 +79,11 @@ function buckets(view, d) {
   return B;
 }
 
-const qRaw = db.prepare('SELECT ts, t_sum, t_n, t_min, t_max, h_sum, h_n, h_min, h_max, o_sum, o_n, p_sum, p_n, p_max, op_sum, op_n FROM climate WHERE unit = ? AND ts >= ? AND ts < ? ORDER BY ts');
+const qRaw = db.prepare('SELECT ts, t_sum, t_n, t_min, t_max, h_sum, h_n, h_min, h_max, o_sum, o_n, p_sum, p_n, p_max, op_sum, op_n FROM climate_all WHERE unit = ? AND ts >= ? AND ts < ? ORDER BY ts');
 const qHourly = db.prepare(`SELECT (ts / 3600) * 3600 AS ts, SUM(t_sum) t_sum, SUM(t_n) t_n, MIN(t_min) t_min, MAX(t_max) t_max,
   SUM(h_sum) h_sum, SUM(h_n) h_n, MIN(h_min) h_min, MAX(h_max) h_max, SUM(o_sum) o_sum, SUM(o_n) o_n,
   SUM(p_sum) p_sum, SUM(p_n) p_n, MAX(p_max) p_max, SUM(op_sum) op_sum, SUM(op_n) op_n
-  FROM climate WHERE unit = ? AND ts >= ? AND ts < ? GROUP BY ts / 3600 ORDER BY ts`);
+  FROM climate_all WHERE unit = ? AND ts >= ? AND ts < ? GROUP BY ts / 3600 ORDER BY ts`);
 
 const SUMS = ['t_sum', 't_n', 'h_sum', 'h_n', 'o_sum', 'o_n', 'p_sum', 'p_n', 'op_sum', 'op_n'];
 const blank = () => ({ ...Object.fromEntries(SUMS.map((k) => [k, 0])), t_min: null, t_max: null, h_min: null, h_max: null, p_max: null });
@@ -124,6 +129,7 @@ function series(unit, view, dateStr) {
 }
 
 function csv(unit, names) {
+  save();
   const rows = db.prepare(`SELECT ${COLS} FROM climate ${unit ? 'WHERE unit = ?' : ''} ORDER BY ts, unit`).all(...(unit ? [unit] : []));
   const out = ['time_local,unit,unit_name,indoor_avg_c,indoor_min_c,indoor_max_c,humidity_avg_pct,humidity_min_pct,humidity_max_pct,outdoor_avg_c,pm25_avg_ugm3,pm25_max_ugm3,allergen_avg,gas_avg,outdoor_pm25_ugm3,outdoor_eu_aqi,readings'];
   const f = (v) => (v === null || v === undefined ? '' : (Math.round(v * 100) / 100).toString());
@@ -158,9 +164,10 @@ function compact(keepDays = 14) {
   db.pragma('incremental_vacuum'); db.pragma('wal_checkpoint(TRUNCATE)');
   return old;
 }
-function clear() { const n = db.prepare('DELETE FROM climate').run().changes; kvSet('climate.demo', false); return n; }
+function clear() { save(); const n = db.prepare('DELETE FROM climate').run().changes; kvSet('climate.demo', false); return n; }
 
 function stats() {
+  save();
   const c = db.prepare('SELECT COUNT(*) n, MIN(ts) first, SUM(MAX(t_n, h_n)) readings FROM climate').get();
   return { climateRows: c.n, climateReadings: c.readings || 0, climateSince: c.first ? c.first * 1000 : null };
 }

@@ -2,7 +2,7 @@
 /* Owns the active backend adapter and the live state of every fan ("unit" / slot).
    Everything that changes is broadcast to browsers over Server-Sent Events. */
 const EventEmitter = require('events');
-const { db, slots } = require('./db');
+const { db, slots, save } = require('./db');
 const settings = require('./settings');
 const energy = require('./energy');
 const climate = require('./climate');
@@ -101,6 +101,7 @@ async function connect() {
     announce(slot);
   });
   adapter.on('status', () => bus.emit('event', 'connection', connection()));
+  save();   // what the last connection logged is stored before the demo's history comes or goes
   if (s.backend === 'mock') {
     const n = energy.seedDemoHistory();
     if (n) log.info(`seeded ${n} hours of demo energy history`);
@@ -268,6 +269,7 @@ async function addUnits(list) {
   return views();
 }
 function erase(slot) {   // the fan and everything saved about it
+  save();
   for (const [table, column] of [['units', 'slot'], ['energy', 'unit'], ['climate', 'unit'], ['schedules', 'unit'], ['timers', 'unit']]) db.prepare(`DELETE FROM ${table} WHERE ${column} = ?`).run(slot);
   settings.forgetUnit(slot);
   delete live[slot]; delete lastSeen[slot]; delete told[slot];

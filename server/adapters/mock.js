@@ -82,7 +82,7 @@ class MockAdapter extends Adapter {
       st.raw = { simulator: true, ...r, D0520D: Math.round(r.D0520D), D0540E: Math.round(r.D0540E), roomExact: Math.round(f.room * 100) / 100, outdoor: Math.round(out * 10) / 10 };
       this.publish(slot, st);
     }
-    if (!this._saveT || now - this._saveT > 60e3) { this._saveT = now; this.save(); }
+    if (!this._saveT || now - this._saveT > 600e3) { this._saveT = now; this.save(); }
   }
 
   async command(slot, cmd) {

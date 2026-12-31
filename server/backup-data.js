@@ -3,7 +3,7 @@
    Never in it: the Home Assistant token, addresses, or your town.
    What comes back is not trusted: every value is checked before anything is stored, and it is stored all at once or not at all.
    What is already in the app always wins, so the same file can be imported twice. */
-const { db, kvSet } = require('./db');
+const { db, kvSet, save } = require('./db');
 const settings = require('./settings');
 const units = require('./units');
 const scheduler = require('./scheduler');
@@ -18,6 +18,7 @@ const isDemo = () => settings.get().demo || energy.isDemo() || climate.isDemo();
 
 function make() {
   if (isDemo()) throw new Error('The demo’s made-up history can’t be exported. Turn Demo Mode off first');
+  save();
   const s = settings.get(), short = (v) => (v == null ? null : Math.round(v * 1e4) / 1e4);
   const bySlot = (sql) => { const q = db.prepare(sql).raw(); return Object.fromEntries(units.slots().map((slot) => [slot, q.all(slot).map((r) => r.map(short))])); };
   return {
@@ -92,6 +93,7 @@ const add = db.transaction((b, fresh) => {
 
 /* needed: the setup page is still open, so a demo that came with an earlier version makes way */
 async function store(b, needed) {
+  save();
   if (needed) { energy.clearDemoHistory(); climate.clearDemo(); }
   else if (isDemo()) throw new Error('Turn Demo Mode off first, under More → Connection');
   const done = add(b, needed && firstRun.isEmpty());

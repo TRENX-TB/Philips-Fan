@@ -55,6 +55,7 @@ jobs:
           context: .
           load: true
           tags: philips-fan:ci
+          no-cache-filters: app             # always today's Alpine fixes, not a saved step from weeks ago; publish reuses this one
           cache-from: type=gha
           cache-to: type=gha,mode=max
       - name: It starts, locked down, and isn't root
