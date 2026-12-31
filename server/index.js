@@ -156,6 +156,7 @@ app.post('/api/data/clear', wrap((req) => {
   const what = (req.body || {}).what;
   if (!['climate', 'energy', 'all'].includes(what)) throw new Error('Pick what to clear');
   let n = 0;
+  dbm.save();
   if (what === 'climate' || what === 'all') n += climate.clear();
   if (what === 'energy' || what === 'all') { n += dbm.db.prepare('DELETE FROM energy').run().changes; dbm.db.prepare("DELETE FROM kv WHERE key = 'energy.demo'").run(); }
   if (what === 'all') dbm.db.prepare('DELETE FROM events').run();
@@ -164,6 +165,7 @@ app.post('/api/data/clear', wrap((req) => {
   return { removed: n };
 }));
 app.get('/api/data', wrap(() => {
+  dbm.save();
   let size = 0;
   for (const f of [dbm.file, dbm.file + '-wal']) { try { size += fs.statSync(f).size; } catch (e) {} }
   const e = dbm.db.prepare('SELECT COUNT(*) n, MIN(hour) first FROM energy').get();

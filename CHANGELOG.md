@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.2.5
+
+- Far fewer writes to the disk: the readings are saved together every 10 minutes, not every minute. The graphs stay up to date to the
+  minute. If the power goes, at most the last 10 minutes of history are lost; a normal stop or update loses nothing.
+
 ## 2.2.4
 
 - The chosen tab in the bar at the bottom is easier to see: a pale shade of the accent colour in the dark themes and a deep one in the
