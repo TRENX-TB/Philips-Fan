@@ -31,7 +31,7 @@ Smart Life room sensors (through Home Assistant) · Open-Meteo weather and air q
 
 ## What it does
 
-- **Remote:** power, Fan / Circulation / Heating, modes, speed, heat target, oscillation, display light, child lock and timers, with a
+- **Remote:** power, Fan / Circulation / Heating, modes, speed, heat target, oscillation, display light, beep, child lock and timers, with a
   picture of the fan and the air it moves. It answers at once and follows changes made on the fan, its own remote or the Air+ app.
 - **Air quality:** PM2.5, allergens, gas, temperature and humidity, live and as history; filter reminders and resets.
 - **Several fans**, chosen with the button at the top.

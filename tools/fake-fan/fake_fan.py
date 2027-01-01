@@ -126,6 +126,8 @@ class Fan:
                 if self.a.filter_reset == 'accept':
                     r[k] = full
                 continue
+            if k == 'D0312F' and self.a.no_level:
+                return False
             if k not in CONTROL_KEYS and k != 'D0310E':
                 return False
             v = int(v)
@@ -236,6 +238,7 @@ async def main():
     p.add_argument('--still', action='store_true', help="the room's readings don't move")
     p.add_argument('--standby', action='store_true', help='start switched off')
     p.add_argument('--light', default='', help='start with this light, as switch:level, for example 100:60')
+    p.add_argument('--no-level', action='store_true', help='refuse a brightness: the light only goes on and off')
     p.add_argument('--speedup', type=float, default=1.0, help='simulated seconds per real second (room, filters, timer)')
     p.add_argument('--filter-reset', default='accept', choices=['accept', 'ignore', 'reject'],
                    help='what the fan does with a filter reset (D0520D / D0540E at their full hours): take it, say yes but change nothing, or refuse it')

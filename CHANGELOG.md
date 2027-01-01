@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.2.8
+
+- The display light turns off and on properly: the app now uses the fan's own light switch, not only the brightness. If a fan won't take a
+  brightness, its light still turns on and off.
+- **Beep** is on the Remote, next to the light: a menu with Beep On and Beep Off.
+
 ## 2.2.7
 
 - The display on the drawn fan works like the real one: the room temperature on the right, always, and the speed or the heating target on

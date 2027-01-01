@@ -70,6 +70,9 @@ input.field[type="time"] { width: auto; min-width: 110px; }
 .card-val { font-weight: 600; }
 .card-head.spaced + :is(.cat-grid, .osc-row) { margin-top: 0; }
 .cat-grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.cat-grid.five { grid-template-columns: repeat(6, minmax(0, 1fr)); }   /* three, then two: five in a row is too tight on a phone */
+.cat-grid.five > * { grid-column: span 2; }
+.cat-grid.five > :nth-child(n + 4) { grid-column: span 3; }
 .mode-grid .cat-btn.is-active { background: var(--mc); color: #fff; }   /* each function and mode has its own colour */
 .is-off .temp-big { color: var(--label2); }
 .is-off .cat-btn.is-active { background: var(--fill-press); color: var(--label); }
