@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.2.7
+
+- The display on the drawn fan works like the real one: the room temperature on the right, always, and the speed or the heating target on
+  the left for 3 seconds after you change it.
+- Its air-quality bar is lit in every mode, not only Auto, and goes from blue through purple to red with the worst of PM2.5, allergens and gas.
+
 ## 2.2.6
 
 - A new app icon that looks like the fan itself. On an iPhone, take the app off the Home Screen and add it again to see it.

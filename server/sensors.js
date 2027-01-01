@@ -58,7 +58,7 @@ function apply(slot, st) {
   const t = fresh(u.roomTemp), h = fresh(u.roomHumidity);
   if (!t && !h) return st;
   const out = { ...st, features: { ...(st.features || {}) } };
-  if (t) { out.indoorTemp = Math.round(toC(t.v, t.unit) * 10) / 10; out.indoorSource = 'sensor'; }
+  if (t) { out.fanTemp = st.indoorTemp; out.indoorTemp = Math.round(toC(t.v, t.unit) * 10) / 10; out.indoorSource = 'sensor'; }
   if (h) { out.humidity = Math.round(h.v); out.humiditySource = 'sensor'; out.features.humidity = true; }
   return out;
 }
