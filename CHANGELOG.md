@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.2.6
+
+- A new app icon that looks like the fan itself. On an iPhone, take the app off the Home Screen and add it again to see it.
+
 ## 2.2.5
 
 - Far fewer writes to the disk: the readings are saved together every 10 minutes, not every minute. The graphs stay up to date to the
