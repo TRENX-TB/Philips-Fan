@@ -12,7 +12,7 @@
             and Circulation only, and the remote's arrows set the temperature instead)
      D0310E heating target °C (1–37)    D0320F oscillation: 0 off, else the sweep angle in degrees (45/90/180/270/350)
      D03110 timer: 0 off · 1 30 min · 2 1 h · 5 4 h · 9 8 h (the remote's four steps)
-     D03103 child lock · D0312D display light on/off 0/100 · D0312F its level 0–100 in tens (the Air+ slider, Off to 10: seen changing on a real fan) · D03130 beep 0/100 · D03134 sensors in standby · D03180 Auto+ AI
+     D03103 child lock · D0312D display light: 0 off, 100 on, 10 while Air+ sets the level · D0312F that level, 0–100 in tens (both seen on a real fan) · D03130 beep 0/100 · D03134 sensors in standby · D03180 Auto+ AI
      D0312A index shown on the display: 0 allergens · 1 PM2.5 · 2 gas
      D03224 room temperature ×10 · D03125 humidity % · D03221 PM2.5 µg/m³ · D03122 gas level · D03120 allergen index
      D0520D / D05207 filter cleaning: hours left / interval · D0540E / D05408 filter: hours left / lifetime
@@ -89,9 +89,14 @@ function toRaw(cmd, cur = {}, memo = {}) {
   if (cmd.target !== undefined) d.D0310E = Math.max(1, Math.min(37, Math.round(Number(cmd.target))));
   if (cmd.oscillation !== undefined) d.D0320F = Number(cmd.oscillation) || 0;
   if (cmd.timer !== undefined) d.D03110 = TIMER_CODE[Number(cmd.timer)] ?? 0;
-  if (cmd.light !== undefined) {   // the switch turns it on and off (level 0 alone leaves it lit); a level (tens) goes with it, like the Air+ slider
-    d.D0312D = cmd.light ? 100 : 0;
-    if (cmd.light > 0 && cmd.light !== true) d.D0312F = Number(cmd.light);
+  if (cmd.light !== undefined) {   // the switch turns it on and off (level 0 alone leaves it lit)
+    const level = cmd.light === true ? 0 : Number(cmd.light), sw = Number(cur.raw && cur.raw.D0312D);
+    if (!cmd.light) d.D0312D = 0;
+    else if (!level) d.D0312D = 100;
+    else {   // when Air+ sets it the switch reads 10 and only the level moves; with 100 sent along, the real fan didn't dim
+      if (!(sw > 0 && sw < 100)) d.D0312D = 10;
+      d.D0312F = level;
+    }
   }
   if (cmd.childLock !== undefined) d.D03103 = cmd.childLock ? 1 : 0;
   if (cmd.beep !== undefined) d.D03130 = cmd.beep ? 100 : 0;

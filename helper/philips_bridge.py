@@ -36,7 +36,7 @@ FIRST_S = 4                                                # after connecting, h
 TRIES_S = (3, 4, 5, 8)                                     # one request: how long to wait each time before sending it again
 SET_S = (2, 3, 5, 10, 15)                                  # a command: the first repeat soon, the last wait long, for a slow fan
 MAX_BACKOFF_S = 10
-LAMP = 'D0312D'                                            # the display light's switch, 0 or 100
+LAMP = 'D0312D'                                            # the display light's switch: 0, 10 or 100
 
 GARBLED = (DigestMismatchException, ValueError)              # a message that arrived damaged: its checksum, its hex or its JSON is wrong
 
@@ -169,7 +169,10 @@ class Fan:
                     self.lamp = 0 if heard else 100
                 if not heard:
                     _, heard = await self.after({LAMP: 0 if self.lamp else 100}, TRIES_S)
-                _, back = await self.after({LAMP: self.lamp}, TRIES_S, lambda s: s.get(LAMP) == self.lamp)
+                ok, back = await self.after({LAMP: self.lamp}, TRIES_S, lambda s: s.get(LAMP) == self.lamp)
+                if not ok and self.lamp:  # it won't take its own in-between value back: never leave the light off
+                    self.lamp = 100
+                    _, back = await self.after({LAMP: self.lamp}, TRIES_S, lambda s: s.get(LAMP) == self.lamp)
                 if back or heard:
                     self.status = {**(back or heard), LAMP: self.lamp}
                     self.report('set')

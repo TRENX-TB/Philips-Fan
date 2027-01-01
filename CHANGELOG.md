@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.2.9
+
+- The display light's brightness is set the way the Air+ app does it: the level on its own, without switching the light to full first.
+
 ## 2.2.8
 
 - The display light turns off and on properly: the app now uses the fan's own light switch, not only the brightness. If a fan won't take a
