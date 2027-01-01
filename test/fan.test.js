@@ -29,12 +29,15 @@ test('a real connection', { skip }, async (t) => {
   const light = async (v, level) => {   // send it, then wait for the fan to say so
     const r = await s.call('POST', '/api/units/unit1/command', { light: v });
     await until(`light ${v}`, async () => (await unit()).light === level);
-    return [r.status, (await s.json('GET', '/api/units/unit1/raw')).raw.D0312D];
+    const { raw } = await s.json('GET', '/api/units/unit1/raw');
+    return [r.status, raw.D0312D, raw.D0312F];
   };
-  await t.test('the light goes on, dims and goes off by its switch', async () => {
-    assert.deepEqual(await light(60, 60), [200, 100]);
-    assert.deepEqual(await light(0, 0), [200, 0]);
-    assert.deepEqual(await light(true, 60), [200, 100]);
+  await t.test('the light goes on and off by its switch, and dims like Air+: the switch at 10, the level on its own', async () => {
+    assert.deepEqual(await light(30, 30), [200, 10, 30]);
+    assert.deepEqual(await light(100, 100), [200, 10, 100]);
+    assert.deepEqual(await light(0, 0), [200, 0, 100]);
+    assert.deepEqual(await light(true, 100), [200, 100, 100]);
+    assert.deepEqual(await light(60, 60), [200, 10, 60]);
   });
   await t.test('the beep goes off and on', async () => {
     for (const beep of [false, true]) {
@@ -52,7 +55,7 @@ test('a real connection', { skip }, async (t) => {
     assert.ok(await until('the fan', async () => (await unit()).online, 40000));
   });
   await t.test('a fan that refuses a brightness still turns its light on and off', async () => {
-    assert.deepEqual(await light(30, 100), [409, 100]);
-    assert.deepEqual(await light(0, 0), [200, 0]);
+    assert.deepEqual((await light(30, 100)).slice(0, 2), [409, 100]);
+    assert.deepEqual((await light(0, 0)).slice(0, 2), [200, 0]);
   });
 });

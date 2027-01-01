@@ -125,25 +125,27 @@ class PhilipsAdapter extends Adapter {
     if (!this.host(slot)) throw new Error('Add this fan’s IP address under More → Connection first');
     const data = toRaw(cmd, this.state[slot], this.memo[slot] || {});
     if (!Object.keys(data).length) return;
-    const noLevel = async () => {   // it won't have that brightness: at least turn the light on, and say so
-      const { D0312F, ...rest } = data;
-      await this.call('set', { id: slot, data: rest });
-      return Object.assign(new Error('The light is on, but the fan didn’t take that brightness'), { status: 409 });
-    };
+    if (data.D0312F !== undefined) return this.setLight(slot, data);
     const REMOTE = 'Reset it on the fan instead: hold the remote’s Oscillation and Timer buttons together for 3 seconds.';
-    const r = await this.call('set', { id: slot, data }).catch(async (e) => {
-      if (data.D0312F !== undefined && /didn.t accept/.test(e.message)) throw await noLevel();
+    const r = await this.call('set', { id: slot, data }).catch((e) => {
       if (cmd.filterReset && /didn.t accept/.test(e.message)) throw Object.assign(new Error(`The fan didn’t take the reset from the app. ${REMOTE}`), { status: 409 });
       throw e;
     });
     // a filter's hours start counting down again at once, so a reset counts when it reads within 2 hours of full
     const fresh = cmd.filterReset && r && r.status && Object.entries(data).every(([k, v]) => Math.abs(Number(r.status[k]) - v) <= 2);
     if (r && r.confirmed === false && !fresh) {
-      if (data.D0312F !== undefined) throw await noLevel();
       this.log.info(`${slot}: sent ${JSON.stringify(data)}, not confirmed yet`);
       // a filter count either starts again or it doesn't: say so, with the way that always works
       if (cmd.filterReset) throw Object.assign(new Error(`The fan didn’t take the reset from the app. ${REMOTE}`), { status: 409 });
     }
+  }
+
+  /* A brightness: the switch first, then the level in a message of its own, the way the fan reads when Air+ sets it */
+  async setLight(slot, { D0312F, ...rest }) {
+    const set = (data) => this.call('set', { id: slot, data });
+    const took = (data) => set(data).then((r) => !(r && r.confirmed === false), (e) => { if (/didn.t accept/.test(e.message)) return false; throw e; });
+    if (Object.keys(rest).length && !(await took(rest))) await set(rest.D0312D === 10 ? { ...rest, D0312D: 100 } : rest);   // a fan that only knows off and on
+    if (!(await took({ D0312F }))) throw Object.assign(new Error('The light is on, but the fan didn’t take that brightness'), { status: 409 });
   }
 
   async test() {

@@ -35,7 +35,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 CONTROL_KEYS = {'D03102', 'D0310A', 'D0310C', 'D0310E', 'D0320F', 'D03110', 'D0312D', 'D0312F', 'D03103', 'D03130', 'D0312A', 'D03134', 'D03180'}
 VALID = {
     'D03102': {0, 1}, 'D0310A': {1, 2, 3}, 'D0310C': set(range(0, 11)) | {17, 18}, 'D0320F': {0, 45, 90, 180, 270, 350} | set(range(30, 351, 5)),
-    'D03110': set(range(0, 14)), 'D0312D': {0, 100}, 'D0312F': set(range(0, 101, 10)), 'D03103': {0, 1}, 'D03130': {0, 100}, 'D0312A': {0, 1, 2}, 'D03134': {0, 1}, 'D03180': {0, 1},
+    'D03110': set(range(0, 14)), 'D0312D': {0, 10, 100}, 'D0312F': set(range(0, 101, 10)), 'D03103': {0, 1}, 'D03130': {0, 100}, 'D0312A': {0, 1, 2}, 'D03134': {0, 1}, 'D03180': {0, 1},
 }
 TIMER_MIN = {1: 30, 2: 60, 3: 120, 4: 180, 5: 240, 6: 300, 7: 360, 8: 420, 9: 480, 10: 540, 11: 600, 12: 660, 13: 720}
 
@@ -126,7 +126,7 @@ class Fan:
                 if self.a.filter_reset == 'accept':
                     r[k] = full
                 continue
-            if k == 'D0312F' and self.a.no_level:
+            if self.a.no_level and (k == 'D0312F' or (k == 'D0312D' and int(v) == 10)):
                 return False
             if k not in CONTROL_KEYS and k != 'D0310E':
                 return False
