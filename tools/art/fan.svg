@@ -15,7 +15,7 @@
     <radialGradient id="shade"><stop offset=".55" stop-opacity=".55"/><stop offset="1" stop-opacity="0"/></radialGradient>
     <pattern id="fins" width="16" height="5" patternUnits="userSpaceOnUse"><rect width="16" height="5" fill="#08080a"/><rect width="16" height="1.3" fill="#26272b"/></pattern>
     <filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9"/></filter>
-    <clipPath id="in"><path d="M62 334C62 236 128 188 237 188S412 236 412 334L400 872C396 976 332 1046 237 1046S78 976 74 872Z"/></clipPath>
+    <clipPath id="in"><path d="M62 326C62 232 114 188 206 188H268C360 188 412 232 412 326L400 872C396 976 332 1046 237 1046S78 976 74 872Z"/></clipPath>
     <mask id="loop"><rect width="485" height="1600" fill="#fff"/><path d="M194 220H280A54 54 0 0 1 334 274V764C334 801 306 818 237 818S140 801 140 764V274A54 54 0 0 1 194 220Z"/></mask>
     <clipPath id="opening"><path d="M194 220H280A54 54 0 0 1 334 274V764C334 801 306 818 237 818S140 801 140 764V274A54 54 0 0 1 194 220Z"/></clipPath>
     <linearGradient id="ledge" x2="0" y2="1"><stop stop-color="#2b2c2f"/><stop offset=".25" stop-color="#1c1c1f"/><stop offset="1" stop-color="#111113"/></linearGradient>
@@ -28,16 +28,16 @@
 
   <g mask="url(#loop)">
     <!-- the tower and its domed top -->
-    <path d="M7 262C7 96 104 5 237 5S468 96 468 262L436 1330C433 1440 340 1496 237 1496S41 1440 38 1330Z" fill="url(#body)"/>
-    <path d="M7 262C7 96 104 5 237 5S468 96 468 262L436 1330C433 1440 340 1496 237 1496S41 1440 38 1330Z" fill="url(#fall)"/>
+    <path d="M7 290C7 138 92 74 237 74S468 138 468 290L436 1330C433 1440 340 1496 237 1496S41 1440 38 1330Z" fill="url(#body)"/>
+    <path d="M7 290C7 138 92 74 237 74S468 138 468 290L436 1330C433 1440 340 1496 237 1496S41 1440 38 1330Z" fill="url(#fall)"/>
     <!-- the silver band, with the air slots in its sides, in sections -->
-    <path d="M28 330C28 214 112 160 237 160S446 214 446 330L432 868C428 992 346 1072 237 1072S46 992 42 868Z" fill="url(#band)"/>
+    <path d="M28 322C28 212 88 160 200 160H274C386 160 446 212 446 322L432 868C428 992 346 1072 237 1072S46 992 42 868Z" fill="url(#band)"/>
     <path d="M46 340L57 884M428 340L417 884" fill="none" stroke="url(#fins)" stroke-width="14" stroke-dasharray="64 5"/>
     <!-- the inside, scooped towards the loop: dark at the top, bright silver around the display -->
-    <path d="M62 334C62 236 128 188 237 188S412 236 412 334L400 872C396 976 332 1046 237 1046S78 976 74 872Z" fill="url(#bowl)"/>
-    <path d="M62 334C62 236 128 188 237 188S412 236 412 334L400 872C396 976 332 1046 237 1046S78 976 74 872Z" fill="url(#sides)"/>
+    <path d="M62 326C62 232 114 188 206 188H268C360 188 412 232 412 326L400 872C396 976 332 1046 237 1046S78 976 74 872Z" fill="url(#bowl)"/>
+    <path d="M62 326C62 232 114 188 206 188H268C360 188 412 232 412 326L400 872C396 976 332 1046 237 1046S78 976 74 872Z" fill="url(#sides)"/>
     <g clip-path="url(#in)"><path d="M158 790L66 926V1060H408V926L316 790Z" fill="url(#floor)" filter="url(#blur)"/></g>
-    <path d="M62 334C62 236 128 188 237 188S412 236 412 334L400 872C396 976 332 1046 237 1046S78 976 74 872Z" fill="none" stroke="url(#chrome)" stroke-width="7"/>
+    <path d="M62 326C62 232 114 188 206 188H268C360 188 412 232 412 326L400 872C396 976 332 1046 237 1046S78 976 74 872Z" fill="none" stroke="url(#chrome)" stroke-width="7"/>
   </g>
   <!-- the black ledge at the bottom of the loop, and the loop's edge -->
   <path d="M130 766Q237 750 344 766V830H130Z" fill="url(#ledge)" clip-path="url(#opening)"/>
