@@ -5,8 +5,8 @@
      (Fan); a soft plume rising from behind the head (Circulation: the back outlet); both at once in Turbo. The pace and
      strength follow the speed the fan reports. Oscillation sweeps the jets from one side to the other across the
      chosen angle, slowly and smoothly, like the real tower turning;
-   - heating: no glow on the body (the real fan has none), only warm air, and the target in °C on the display;
-   - the display: drawn live on the picture's own glass — PM2.5 (or allergens / gas), the target or the speed, the
+   - heating: no glow on the body (the real fan has none), only warm air;
+   - the display: drawn live on the picture's own glass — PM2.5 (or allergens / gas), the room temperature, the
      mode and function icons — and it follows the display light setting.
    Nothing is ever drawn over the fan's body (only through the loop), the page DOM never changes per frame, and it all
    stops when the picture is off screen or another tab is showing. */
@@ -76,6 +76,13 @@ const FanViz = (() => {
 
   /* ---------------- the display ---------------- */
   let du = null;
+  let held = {}, setUntil = 0;   // the speed or target just chosen: the real display shows it for 3 seconds
+  function noteSet(u, slot) {
+    const val = !u.power ? null : u.func === 'heat' ? u.target : u.mode === 'manual' ? u.speed : null, key = `${slot} ${u.func}`;
+    if (held.key === key && held.val != null && val != null && val !== held.val) { setUntil = Date.now() + 3000; clearTimeout(held.t); held.t = setTimeout(drawDisplay, 3050); }
+    else if (held.key !== key || val == null) setUntil = 0;
+    held.key = key; held.val = val;
+  }
   const SEG = { 0: 'abcdef', 1: 'bc', 2: 'abdeg', 3: 'abcdg', 4: 'bcfg', 5: 'acdfg', 6: 'acdefg', 7: 'abc', 8: 'abcdefg', 9: 'abcdfg', L: 'def', '-': 'g', ' ': '' };
   function seg7(c, ch, x, y, w, h) {
     const on = SEG[ch] || '', t = w * 0.26, k = t / 2, g = t * 0.14, hh = h / 2;
@@ -99,9 +106,13 @@ const FanViz = (() => {
     else if (name === 'sleep') P('M18.5 14.2A7.4 7.4 0 1 1 9.8 5.5a5.8 5.8 0 0 0 8.7 8.7z');
     else if (name === 'turbo') P('M12 12m-1.8 0a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0 -3.6 0M12 4a8 8 0 0 1 8 8M20 12a8 8 0 0 1-8 8M12 20a8 8 0 0 1-8-8M4 12a8 8 0 0 1 8-8');
     else if (name === 'manual') { c.beginPath(); c.arc(12, 12, 8.5, 0, 7); c.stroke(); for (const xx of [8.5, 12, 15.5]) { c.beginPath(); c.arc(xx, 12, 1.2, 0, 7); c.fill(); } }
-    else if (name === 'heat') P('M13 3.5v17M13 3.5c2.5 0 3 1 3 2.5v14.5M9.5 9.5c-1.6 1 1.6 2-0 3s1.6 2 0 3M6 9.5c-1.6 1 1.6 2 0 3s1.6 2 0 3');
-    else if (name === 'fan') P('M13 3.5v17M13 3.5c2.5 0 3 1 3 2.5v14.5M4.5 10h6M4.5 14h6M7 8l-2.5 2 2.5 2');
-    else if (name === 'circ') { P('M13 3.5v17M13 3.5c2.5 0 3 1 3 2.5v14.5'); for (const [xx, yy] of [[18.5, 9], [20.5, 11], [18.5, 13], [20.5, 15], [18.5, 17]]) { c.beginPath(); c.arc(xx, yy, 0.9, 0, 7); c.fill(); } }
+    else if (name === 'heat' || name === 'fan' || name === 'circ') {   // the fan from the side, and how its air goes
+      c.fill(new Path2D('M19 24V3.5Q19 0 16.8 0Q15.7 0 15.7 1.5V12.5Q15.7 14.5 14 14.5H10.3V24zM10.3 3.2Q10.5 0 14.3 0V3.2z'));
+      c.lineWidth = 1.7;
+      if (name === 'fan') P('M13.5 7H4.8M13.5 10.8H4.8M7 4.8L4.8 7');
+      else if (name === 'heat') P('M13.5 6c-2.5 0-2.5 2-4.5 2S7 6 4.8 6M13.5 10.5c-2.5 0-2.5 2-4.5 2S7 10.5 4.8 10.5');
+      else for (const [xx, yy] of [[5, 6], [8.5, 6], [12, 6], [5, 10.5], [8.5, 10.5], [12, 10.5], [22, 16], [25.5, 14], [22, 19.5], [25.5, 18], [25.5, 22]]) { c.beginPath(); c.arc(xx, yy, 1.05, 0, 7); c.fill(); }
+    }
     else if (name === 'brush') P('M5 4h14M8 4v7M12 4v7M16 4v7M4.5 11h15l-1.5 3.5h-12zM12 14.5V20');
     else if (name === 'cyl') P('M7 6c0-2 10-2 10 0v12c0 2-10 2-10 0zM7 6c0 2 10 2 10 0');
     else if (name === 'lock') { P('M7 11V8a5 5 0 0 1 10 0v3'); c.beginPath(); c.roundRect(5.5, 11, 13, 9.5, 2); c.stroke(); }
@@ -110,8 +121,8 @@ const FanViz = (() => {
   let dsig = '';
   function drawDisplay() {
     if (!dctx || !dcv.width) return;
-    const u = du;
-    const sig = u ? [dcv.width, u.online, u.power, u.light, u.mode, u.func, u.displayIndex, u.pm25, u.allergen, u.gas, u.target, u.speed, u.fanSpeed, u.childLock, due((u.filters || {}).clean), due((u.filters || {}).replace)].join() : '';
+    const u = du, set = Date.now() < setUntil, room = u && (u.fanTemp ?? u.indoorTemp);   // the fan's own reading, as on the real one
+    const sig = u ? [dcv.width, u.online, u.power, u.light, u.mode, u.func, u.displayIndex, u.pm25, u.allergen, u.gas, set && held.val, room == null ? '' : Math.round(room), u.childLock, due((u.filters || {}).clean), due((u.filters || {}).replace)].join() : '';
     if (sig === dsig) return;   // only when what it shows has changed
     dsig = sig;
     const c = dctx, S = dcv.width, R = S / 2;
@@ -137,33 +148,30 @@ const FanViz = (() => {
     icon(c, 'wifi', X(0.02), X(-0.74), IS, W1);
     if (due(F.replace)) icon(c, 'cyl', X(0.24), X(-0.74), IS, RED);
     c.font = `800 ${TS}px -apple-system, system-ui, sans-serif`; c.textAlign = 'center'; c.fillStyle = W1;
-    if (idx === 'pm25') { c.fillText('PM', X(-0.42), X(-0.55)); c.fillText('2.5', X(-0.42), X(-0.55) + TS); }
-    if (idx === 'gas') c.fillText('GAS', X(-0.21), X(-0.5));
-    if (u.mode === 'auto') icon(c, 'auto', X(0), X(-0.54), IS, W1);
+    if (!set && idx === 'pm25') { c.fillText('PM', X(-0.42), X(-0.55)); c.fillText('2.5', X(-0.42), X(-0.55) + TS); }
+    if (!set && idx === 'gas') c.fillText('GAS', X(-0.21), X(-0.5));
+    if (!set && u.mode === 'auto') icon(c, 'auto', X(0), X(-0.54), IS, W1);
     if (u.mode === 'turbo') icon(c, 'turbo', X(0.22), X(-0.54), IS, W1);
     if (u.mode === 'sleep') icon(c, 'sleep', X(0.17), X(-0.35), IS * 0.85, W1);
     if (u.childLock) icon(c, 'lock', X(-0.675), X(0.34), IS * 0.9, LOCK);
-    if (u.func === 'circulation') icon(c, 'circ', X(-0.26), X(0.34), IS * 1.1, W1);   // only the running function is lit
-    else if (u.func === 'heat') icon(c, 'heat', X(0.19), X(0.34), IS * 1.1, RED);
-    else icon(c, 'fan', X(-0.03), X(0.34), IS * 1.1, W1);
+    if (u.func === 'circulation') icon(c, 'circ', X(-0.28), X(0.35), R * 0.18, W1);   // only the running function is lit
+    else if (u.func === 'heat') icon(c, 'heat', X(0.19), X(0.35), R * 0.18, RED);
+    else icon(c, 'fan', X(-0.03), X(0.35), R * 0.18, W1);
     icon(c, 'power', X(-0.03), X(0.73), R * 0.18, W1);
-    // the numbers: three cells for the reading (PM2.5, allergen index or gas level; two digits, a third from 100)
-    // and two for the speed or the heating target; each fills its cells from the right, so nothing moves but the digits
+    // the numbers: three cells for the reading (PM2.5, allergen index or gas level; two digits, a third from 100) or, for
+    // 3 seconds, the speed or target just chosen; and two for the room temperature. Each fills its cells from the right
     const val = idx === 'allergen' ? u.allergen : idx === 'gas' ? u.gas : u.pm25;
-    const two = (v) => String(Math.min(999, Math.round(v))).padStart(2, '0');
-    const left = (val == null ? '--' : idx === 'gas' ? `L${Math.max(1, Math.min(4, Math.round(val)))}` : two(val)).padStart(3, ' ');
-    const rv = u.func === 'heat' ? u.target : u.mode === 'manual' ? u.speed : u.fanSpeed;
-    const right = (rv == null ? '--' : String(Math.min(99, Math.round(rv)))).padStart(2, ' ');
+    const left = (set ? String(held.val) : val == null ? '--' : idx === 'gas' ? `L${Math.max(1, Math.min(4, Math.round(val)))}` : String(Math.min(999, Math.round(val))).padStart(2, '0')).padStart(3, ' ');
+    const right = (room == null ? '--' : String(Math.max(0, Math.min(99, Math.round(room))))).padStart(2, ' ');
     const dW = R * 0.22, dH = R * 0.45, top = X(-0.24);
     const cell = (i) => X([-0.7, -0.45, -0.2, 0.225, 0.48][i]);
     c.fillStyle = W1;
     [...left, ...right].forEach((ch, i) => seg7(c, ch, cell(i), top, dW, dH));
-    if (u.func === 'heat') { c.font = `700 ${Math.round(R * 0.11)}px -apple-system, system-ui, sans-serif`; c.textAlign = 'left'; c.fillText('°C', X(0.55), X(-0.27)); }
-    if (u.mode === 'auto') {   // the air-quality bar, lit while the fan is on Auto
-      const q = idx === 'allergen' ? (val || 0) / 12 : idx === 'gas' ? (val || 0) / 4 : Math.min(1, (val || 0) / 55);
-      c.shadowColor = 'rgba(40,110,255,.8)';
-      c.fillStyle = q < 0.3 ? '#2f5cff' : q < 0.55 ? '#7b5cff' : q < 0.8 ? '#c4489a' : '#ff3b30';   // blue when clean, to red
-      c.beginPath(); c.roundRect(X(-0.66), X(-0.35), R * 0.66, R * 0.07, R * 0.035); c.fill();
+    c.font = `700 ${Math.round(R * 0.13)}px -apple-system, system-ui, sans-serif`; c.textAlign = 'left'; c.fillText('°C', X(0.54), X(-0.3));
+    if (!set) {   // the air-quality bar: the worst of the three readings, in the manual's four colours from blue (good) to red
+      const pm = u.pm25 || 0, q = Math.max(pm <= 12 ? 0 : pm <= 35 ? 1 : pm <= 55 ? 2 : 3, (u.gas || 1) - 1, Math.ceil((u.allergen || 1) / 3) - 1);
+      c.fillStyle = c.shadowColor = ['#1f3dff', '#7b45ff', '#c4489a', '#ff3b30'][Math.min(3, Math.round(q))];
+      c.beginPath(); c.roundRect(X(-0.7), X(-0.37), R * 0.72, R * 0.08, R * 0.04); c.fill();
     }
     c.restore();
   }
@@ -187,7 +195,7 @@ const FanViz = (() => {
     v.osc = on ? Number(u.oscillation) || 0 : 0;
     v.pace = u.swingSpeed || 'normal';
     if (slot !== v.slot) { v.slot = slot; v.level = 0; v.lean = 0; }
-    du = u; drawDisplay(); forGlass();
+    noteSet(u, slot); du = u; drawDisplay(); forGlass();
     kick();
   }
 
