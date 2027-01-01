@@ -50,7 +50,7 @@ function fromRaw(raw) {
     target: n(r.D0310E),
     oscillation: osc > 0 ? osc : 0,
     timer: CODE_TIMER[n(r.D03110)] ?? 0,
-    light: n(r.D0312D) == null ? null : n(r.D0312D) ? n(r.D0312F) ?? 100 : 0,   // 0 off, else the level (10–100)
+    light: n(r.D0312D) == null ? null : n(r.D0312D) ? n(r.D0312F) || 100 : 0,   // 0 off, else the level (10–100). The switch decides: a fan can be lit and report level 0
     childLock: n(r.D03103) === 1,
     beep: n(r.D03130) == null ? null : n(r.D03130) > 0,
     autoPlus: n(r.D03180) == null ? null : n(r.D03180) === 1,
@@ -89,9 +89,9 @@ function toRaw(cmd, cur = {}, memo = {}) {
   if (cmd.target !== undefined) d.D0310E = Math.max(1, Math.min(37, Math.round(Number(cmd.target))));
   if (cmd.oscillation !== undefined) d.D0320F = Number(cmd.oscillation) || 0;
   if (cmd.timer !== undefined) d.D03110 = TIMER_CODE[Number(cmd.timer)] ?? 0;
-  if (cmd.light !== undefined) {   // a level 0–100 (tens) like the Air+ slider; on/off from a schedule: off, or back to the level it had
-    d.D0312F = cmd.light === true ? cur.light || 100 : Number(cmd.light) || 0;
-    if (d.D0312F > 0) d.D0312D = 100;
+  if (cmd.light !== undefined) {   // the switch turns it on and off (level 0 alone leaves it lit); a level (tens) goes with it, like the Air+ slider
+    d.D0312D = cmd.light ? 100 : 0;
+    if (cmd.light > 0 && cmd.light !== true) d.D0312F = Number(cmd.light);
   }
   if (cmd.childLock !== undefined) d.D03103 = cmd.childLock ? 1 : 0;
   if (cmd.beep !== undefined) d.D03130 = cmd.beep ? 100 : 0;

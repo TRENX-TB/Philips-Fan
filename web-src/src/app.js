@@ -25,6 +25,7 @@ Object.assign(ICONS, {
   rain: 'M7 15h10a3.5 3.5 0 0 0 .4-7A5.5 5.5 0 0 0 6.6 9.2 2.9 2.9 0 0 0 7 15zM8.5 18l-1 2.5M12.5 18l-1 2.5M16.5 18l-1 2.5',
   fog: 'M7 11h10a3.5 3.5 0 0 0 .4-7A5.5 5.5 0 0 0 6.6 5.2M4 14.5h16M6 18h12M8 21.5h8',
   storm: 'M7 14h10a3.5 3.5 0 0 0 .4-7A5.5 5.5 0 0 0 6.6 8.2 2.9 2.9 0 0 0 7 14zM12.6 14.5l-2.2 3.5h3.2l-2.2 3.5',
+  sound: 'M4 9.5h3.2L12 5.5v13l-4.8-4H4zM15.5 9.3a4 4 0 0 1 0 5.4M18 6.8a7.5 7.5 0 0 1 0 10.4',
   silent: 'M4 9.5h3.2L12 5.5v13l-4.8-4H4zM15.5 9.5l5 5M20.5 9.5l-5 5',
   sleep: 'M19.5 14.2A7.8 7.8 0 1 1 9.8 4.5a6.2 6.2 0 0 0 9.7 9.7zM14.5 4h3.5l-3.5 4h3.5',
   timerOn: 'M12 21a8 8 0 1 0 0-16a8 8 0 0 0 0 16zM12 9v4l2.6 2.2M9.5 2.5h5',
@@ -487,6 +488,11 @@ function renderMain() {
   lt.classList.toggle('is-active', !!u.light);
   setText(R(card, 'lightv'), u.light ? `Light ${u.light / 10}` : 'Light Off');
   lt.querySelector('select').value = String(u.light || 0);
+  const bp = card.querySelector('[data-beep]');
+  bp.classList.toggle('is-active', !!u.beep);
+  setText(R(card, 'beepv'), u.beep ? 'Beep On' : 'Beep Off');
+  setIcon(bp.querySelector('[data-icon], svg') || bp.firstElementChild, u.beep ? 'sound' : 'silent');
+  bp.querySelector('select').value = u.beep ? '1' : '0';
   opt('childLock').classList.toggle('is-active', !!u.childLock);
   setIcon(opt('childLock').querySelector('[data-icon], svg') || opt('childLock').firstElementChild, u.childLock ? 'lock' : 'unlock');
   renderTimers();
@@ -1403,6 +1409,7 @@ $i('wx-q').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preve
 
 // timers: Off Timer is the fan's own, On Timer runs on the server
 $i('c-main').querySelector('[data-light] select').addEventListener('change', (e) => { send(S.sel, { light: Number(e.target.value) }); });
+$i('c-main').querySelector('[data-beep] select').addEventListener('change', (e) => { send(S.sel, { beep: e.target.value === '1' }); });
 $$('[data-timer] select').forEach((sel) => sel.addEventListener('change', async () => {
   const kind = sel.closest('[data-timer]').dataset.timer, sl = S.sel, v2 = sel.value;
   sel.value = '';
