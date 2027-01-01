@@ -216,7 +216,7 @@ void main(){
   vec4 ra = texture2D(uRows, vec2((r0 + 0.5) / 64.0, 0.5)), rb = texture2D(uRows, vec2((min(r0 + 1.0, 63.0) + 0.5) / 64.0, 0.5));
   float xl = mix(dec(vec4(ra.r, ra.g, 0.0, 0.0)), dec(vec4(rb.r, rb.g, 0.0, 0.0)), ft);
   float xr = mix(dec(vec4(ra.b, ra.a, 0.0, 0.0)), dec(vec4(rb.b, rb.a, 0.0, 0.0)), ft);
-  float inBody = (q.y > 0.0 && q.y < 1.0) ? smoothstep(xl - 0.006, xl + 0.006, q.x) * (1.0 - smoothstep(xr - 0.006, xr + 0.006, q.x)) : 0.0;
+  float inBody = (q.y > ${FAN_META.top} && q.y < 1.0) ? smoothstep(xl - 0.006, xl + 0.006, q.x) * (1.0 - smoothstep(xr - 0.006, xr + 0.006, q.x)) : 0.0;
   float inHole = smoothstep(uHole.x, uHole.x + 0.02, q.x) * (1.0 - smoothstep(uHole.z - 0.02, uHole.z, q.x)) * smoothstep(uHole.y, uHole.y + 0.03, q.y) * (1.0 - smoothstep(uHole.w - 0.03, uHole.w, q.y));
   float open = 1.0 - inBody * (1.0 - inHole);
   if (open < 0.002) { gl_FragColor = vec4(0.0); return; }

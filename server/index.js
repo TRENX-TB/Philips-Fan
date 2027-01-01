@@ -244,8 +244,13 @@ function sendPage(req, res) {
   res.end(html);
 }
 app.get(['/', '/index.html', '/setup'], setup.redirect, sendPage);
-/* the fan's picture: your own, if there is a fan.webp in the data folder */
-app.get('/fan.webp', (req, res, next) => (fs.existsSync(path.join(config.configDir, 'fan.webp')) ? res.set('Cache-Control', 'no-cache').sendFile('fan.webp', { root: config.configDir, cacheControl: false }) : next()));
+/* the fan's picture: your own, if there is a fan.webp in the data folder. A copy of the picture that came with the app before 2.2.6
+   isn't your own: the update steps of those versions could leave one there, and it would hide the new one */
+const OLD_PICTURE = '230bd15e9a5b4f7034b31f5203132a234e765360';
+function ownPicture() {
+  try { return crypto.createHash('sha1').update(fs.readFileSync(path.join(config.configDir, 'fan.webp'))).digest('hex') !== OLD_PICTURE; } catch (e) { return false; }   // there is none
+}
+app.get('/fan.webp', (req, res, next) => (ownPicture() ? res.set('Cache-Control', 'no-cache').sendFile('fan.webp', { root: config.configDir, cacheControl: false }) : next()));
 app.use(express.static(pub, {
   index: false,
   // pictures are requested with a version (?v=…) that changes when they do, so they can be kept for good

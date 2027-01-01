@@ -1,12 +1,38 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
-  <!-- A loop-shaped tower fan, stylised and without its stand: graphite ground, grey body cut short under the silver trim,
-       the trim round the loop and display, the display ring lit white. Monochrome. -->
-  <rect width="1024" height="1024" fill="#1c1c1e"/>
-  <g id="fan" transform="translate(0 27)">
-    <path d="M352 230a160 160 0 0 1 320 0V840a60 60 0 0 1-60 60H412a60 60 0 0 1-60-60Z" fill="#636366"/>
-    <path d="M386 226a126 126 0 0 1 252 0V650a126 126 0 0 1-252 0Z" fill="#d6d6db"/>
-    <path d="M422 226a90 90 0 0 1 180 0V512a28 28 0 0 1-28 28H450a28 28 0 0 1-28-28Z" fill="#2c2c2e"/>
-    <circle cx="512" cy="654" r="58" fill="#1c1c1e"/>
-    <circle cx="512" cy="654" r="38" fill="none" stroke="#f2f2f7" stroke-width="8" stroke-linecap="round" stroke-dasharray="168 71" transform="rotate(-90 512 654)"/>
+  <!-- A short, chunky version of the fan, without the maker's name, on a graphite ground. render.py makes every size from this -->
+  <defs>
+    <linearGradient id="ground" x2="0" y2="1"><stop stop-color="#3b3b40"/><stop offset=".55" stop-color="#232326"/><stop offset="1" stop-color="#121214"/></linearGradient>
+    <radialGradient id="halo"><stop stop-color="#fff" stop-opacity=".2"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <linearGradient id="body"><stop stop-color="#7b7d83"/><stop offset=".05" stop-color="#55585e"/><stop offset=".3" stop-color="#4a4d53"/><stop offset=".8" stop-color="#43464c"/><stop offset="1" stop-color="#2f3136"/></linearGradient>
+    <linearGradient id="band" x2="0" y2="1"><stop stop-color="#c9cacf"/><stop offset=".2" stop-color="#9a9ba0"/><stop offset=".75" stop-color="#a5a6ab"/><stop offset=".93" stop-color="#d2d3d7"/><stop offset="1" stop-color="#a2a3a8"/></linearGradient>
+    <linearGradient id="bowl" x2="0" y2="1"><stop stop-color="#3a3c40"/><stop offset=".13" stop-color="#5b5d62"/><stop offset=".3" stop-color="#7a7c81"/><stop offset=".62" stop-color="#94969b"/><stop offset="1" stop-color="#a6a7ac"/></linearGradient>
+    <linearGradient id="sides"><stop stop-color="#fff" stop-opacity=".2"/><stop offset=".16" stop-color="#fff" stop-opacity="0"/><stop offset=".76" stop-opacity="0"/><stop offset="1" stop-opacity=".28"/></linearGradient>
+    <linearGradient id="chrome" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".25" stop-color="#cfd0d5"/><stop offset=".72" stop-color="#d8d9dd"/><stop offset="1" stop-color="#fff"/></linearGradient>
+    <linearGradient id="floor" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".75"/><stop offset=".5" stop-color="#e9e9ec" stop-opacity=".8"/><stop offset="1" stop-color="#cfd0d4" stop-opacity=".7"/></linearGradient>
+    <linearGradient id="cap" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".26"/><stop offset=".05" stop-color="#fff" stop-opacity=".07"/><stop offset=".16" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="through" x2="0" y2="1"><stop stop-color="#0c0c0e"/><stop offset="1" stop-color="#1d1d20"/></linearGradient>
+    <linearGradient id="edge" x2="0" y2="1"><stop stop-color="#1e1f22"/><stop offset=".5" stop-color="#5c5e63"/><stop offset="1" stop-color="#e8e9ec"/></linearGradient>
+    <linearGradient id="glass" x2=".5" y2="1"><stop stop-color="#2c2d31"/><stop offset=".5" stop-color="#0e0e10"/><stop offset="1" stop-color="#050506"/></linearGradient>
+    <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="20"/></filter>
+    <filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7"/></filter>
+    <clipPath id="in"><path d="M345 273C345 191.8 394.8 142 476 142H548C629.2 142 679 191.8 679 273V620C679 721.7 616.7 784 515 784H509C407.3 784 345 721.7 345 620Z"/></clipPath>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#ground)"/>
+  <ellipse cx="512" cy="470" rx="520" ry="520" fill="url(#halo)"/>
+  <g id="fan">
+    <path d="M308 276C308 150 384 82 512 82S716 150 716 276V872C716 909.1 689.1 936 652 936H372C334.9 936 308 909.1 308 872Z" opacity=".6" filter="url(#soft)" transform="translate(0 16)"/>
+    <path d="M308 276C308 150 384 82 512 82S716 150 716 276V872C716 909.1 689.1 936 652 936H372C334.9 936 308 909.1 308 872Z" fill="url(#body)"/>
+    <path d="M308 276C308 150 384 82 512 82S716 150 716 276V872C716 909.1 689.1 936 652 936H372C334.9 936 308 909.1 308 872Z" fill="url(#cap)"/>
+    <!-- the silver band, with the air slots in its sides -->
+    <path d="M320 268C320 175.0 377.0 118 470 118H554C647.0 118 704 175.0 704 268V630C704 745.3 633.3 816 518 816H506C390.7 816 320 745.3 320 630Z" fill="url(#band)"/>
+    <path d="M334 274V648M690 274V648" stroke="#0b0b0d" stroke-width="14" stroke-dasharray="70 6"/>
+    <!-- the inside, scooped towards the opening: dark at the top, silver at the bottom -->
+    <path d="M345 273C345 191.8 394.8 142 476 142H548C629.2 142 679 191.8 679 273V620C679 721.7 616.7 784 515 784H509C407.3 784 345 721.7 345 620Z" fill="url(#bowl)"/>
+    <path d="M345 273C345 191.8 394.8 142 476 142H548C629.2 142 679 191.8 679 273V620C679 721.7 616.7 784 515 784H509C407.3 784 345 721.7 345 620Z" fill="url(#sides)"/>
+    <g clip-path="url(#in)"><path d="M440 530L340 668V800H684V668L584 530Z" fill="url(#floor)" filter="url(#blur)"/></g>
+    <path d="M345 273C345 191.8 394.8 142 476 142H548C629.2 142 679 191.8 679 273V620C679 721.7 616.7 784 515 784H509C407.3 784 345 721.7 345 620Z" fill="none" stroke="url(#chrome)" stroke-width="6.5"/>
+    <path d="M422 284C422 235.6 451.6 206 500 206H524C572.4 206 602 235.6 602 284V486C602 526.9 576.9 552 536 552H488C447.1 552 422 526.9 422 486Z" fill="url(#through)" stroke="url(#edge)" stroke-width="4"/>
+    <!-- the display, left dark -->
+    <circle cx="512" cy="670" r="63" fill="url(#glass)" stroke="#77787d" stroke-width="2"/>
   </g>
 </svg>
