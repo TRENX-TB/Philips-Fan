@@ -15,22 +15,22 @@
     <linearGradient id="glass" x2=".5" y2="1"><stop stop-color="#2c2d31"/><stop offset=".5" stop-color="#0e0e10"/><stop offset="1" stop-color="#050506"/></linearGradient>
     <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="20"/></filter>
     <filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7"/></filter>
-    <clipPath id="in"><path d="M345 288C345 197.5 400.5 142 491 142H533C623.5 142 679 197.5 679 288V620C679 721.7 616.7 784 515 784H509C407.3 784 345 721.7 345 620Z"/></clipPath>
+    <clipPath id="in"><path d="M345 273C345 191.8 394.8 142 476 142H548C629.2 142 679 191.8 679 273V620C679 721.7 616.7 784 515 784H509C407.3 784 345 721.7 345 620Z"/></clipPath>
   </defs>
   <rect width="1024" height="1024" fill="url(#ground)"/>
   <ellipse cx="512" cy="470" rx="520" ry="520" fill="url(#halo)"/>
   <g id="fan">
-    <path d="M308 266C308 152.3 390.3 70 504 70H520C633.7 70 716 152.3 716 266V872C716 909.1 689.1 936 652 936H372C334.9 936 308 909.1 308 872Z" opacity=".6" filter="url(#soft)" transform="translate(0 16)"/>
-    <path d="M308 266C308 152.3 390.3 70 504 70H520C633.7 70 716 152.3 716 266V872C716 909.1 689.1 936 652 936H372C334.9 936 308 909.1 308 872Z" fill="url(#body)"/>
-    <path d="M308 266C308 152.3 390.3 70 504 70H520C633.7 70 716 152.3 716 266V872C716 909.1 689.1 936 652 936H372C334.9 936 308 909.1 308 872Z" fill="url(#cap)"/>
+    <path d="M308 276C308 150 384 82 512 82S716 150 716 276V872C716 909.1 689.1 936 652 936H372C334.9 936 308 909.1 308 872Z" opacity=".6" filter="url(#soft)" transform="translate(0 16)"/>
+    <path d="M308 276C308 150 384 82 512 82S716 150 716 276V872C716 909.1 689.1 936 652 936H372C334.9 936 308 909.1 308 872Z" fill="url(#body)"/>
+    <path d="M308 276C308 150 384 82 512 82S716 150 716 276V872C716 909.1 689.1 936 652 936H372C334.9 936 308 909.1 308 872Z" fill="url(#cap)"/>
     <!-- the silver band, with the air slots in its sides -->
-    <path d="M320 284C320 181.1 383.1 118 486 118H538C640.9 118 704 181.1 704 284V630C704 745.3 633.3 816 518 816H506C390.7 816 320 745.3 320 630Z" fill="url(#band)"/>
+    <path d="M320 268C320 175.0 377.0 118 470 118H554C647.0 118 704 175.0 704 268V630C704 745.3 633.3 816 518 816H506C390.7 816 320 745.3 320 630Z" fill="url(#band)"/>
     <path d="M334 274V648M690 274V648" stroke="#0b0b0d" stroke-width="14" stroke-dasharray="70 6"/>
     <!-- the inside, scooped towards the opening: dark at the top, silver at the bottom -->
-    <path d="M345 288C345 197.5 400.5 142 491 142H533C623.5 142 679 197.5 679 288V620C679 721.7 616.7 784 515 784H509C407.3 784 345 721.7 345 620Z" fill="url(#bowl)"/>
-    <path d="M345 288C345 197.5 400.5 142 491 142H533C623.5 142 679 197.5 679 288V620C679 721.7 616.7 784 515 784H509C407.3 784 345 721.7 345 620Z" fill="url(#sides)"/>
+    <path d="M345 273C345 191.8 394.8 142 476 142H548C629.2 142 679 191.8 679 273V620C679 721.7 616.7 784 515 784H509C407.3 784 345 721.7 345 620Z" fill="url(#bowl)"/>
+    <path d="M345 273C345 191.8 394.8 142 476 142H548C629.2 142 679 191.8 679 273V620C679 721.7 616.7 784 515 784H509C407.3 784 345 721.7 345 620Z" fill="url(#sides)"/>
     <g clip-path="url(#in)"><path d="M440 530L340 668V800H684V668L584 530Z" fill="url(#floor)" filter="url(#blur)"/></g>
-    <path d="M345 288C345 197.5 400.5 142 491 142H533C623.5 142 679 197.5 679 288V620C679 721.7 616.7 784 515 784H509C407.3 784 345 721.7 345 620Z" fill="none" stroke="url(#chrome)" stroke-width="6.5"/>
+    <path d="M345 273C345 191.8 394.8 142 476 142H548C629.2 142 679 191.8 679 273V620C679 721.7 616.7 784 515 784H509C407.3 784 345 721.7 345 620Z" fill="none" stroke="url(#chrome)" stroke-width="6.5"/>
     <path d="M422 284C422 235.6 451.6 206 500 206H524C572.4 206 602 235.6 602 284V486C602 526.9 576.9 552 536 552H488C447.1 552 422 526.9 422 486Z" fill="url(#through)" stroke="url(#edge)" stroke-width="4"/>
     <!-- the display, left dark -->
     <circle cx="512" cy="670" r="63" fill="url(#glass)" stroke="#77787d" stroke-width="2"/>
