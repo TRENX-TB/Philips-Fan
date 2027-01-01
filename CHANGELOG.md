@@ -3,6 +3,9 @@
 ## 2.2.6
 
 - A new app icon that looks like the fan itself. On an iPhone, take the app off the Home Screen and add it again to see it.
+- The fan on Remote is drawn again to look like the real one: the chrome ring, the air slots in sections, the scooped silver inside, the
+  black ledge at the bottom of the loop, and the display in the middle. The air is as it was.
+- A copy of the old drawn fan in the data folder no longer hides the new one. A picture of your own still does.
 
 ## 2.2.5
 
